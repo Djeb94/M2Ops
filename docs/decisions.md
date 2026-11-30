@@ -9,5 +9,6 @@ Dépôt : https://github.com/Djeb94/M2Ops.git
   (illisible dès qu'il y a plusieurs règles).
 - **Garde-fou** : un nom de règle inconnu dans le fichier lève une erreur, testée en CI,
   pour qu'une faute de frappe ne désactive pas une règle en silence.
-- **Source de vérité** : `regles.toml` est la seule. La table `regles` (migration 003,
-  Gaël) ne doit pas devenir une seconde configuration.
+- **Source de vérité** : `regles.toml` est la seule ; pas de table `regles` en base
+  (idée abandonnée le 30/11). Postgres ne garde que le résultat : `rejets.regle`
+  (migration 002) contient l'id de la règle qui a écarté l'item.
