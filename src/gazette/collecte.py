@@ -1,8 +1,11 @@
 """Collecte : transforme un flux RSS en items pour le bronze."""
+import re
 from datetime import UTC, datetime
 from urllib.parse import urlparse
 
 import feedparser
+
+_BALISE_HTML = re.compile(r"<[^>]+>")
 
 
 def _date_utc(entry):
@@ -12,10 +15,25 @@ def _date_utc(entry):
     return datetime(*entry.published_parsed[:6], tzinfo=UTC).isoformat()
 
 
-def _rubrique(lien):
-    """Pas de <category> chez Le Monde : la rubrique est le 1er segment de l'URL."""
+def _rubrique(entry, lien):
+    """1re <category> du flux si elle existe, sinon 1er segment non numérique de l'URL.
+
+    Le Monde, Libération, Franceinfo, Nice-Matin : pas de <category>, l'URL porte la rubrique.
+    La Dépêche : <category> présent, mais l'URL commence par la date (/2026/11/30/...).
+    """
+    for tag in entry.get("tags", []):
+        terme = (tag.get("term") or "").strip()
+        if terme:
+            return terme
     segments = [s for s in urlparse(lien).path.split("/") if s]
-    return segments[0] if segments else None
+    if segments and not segments[0].isdigit():
+        return segments[0]
+    return None
+
+
+def _texte(valeur):
+    """Retire les éventuelles balises HTML (images, liens) : on ne garde que le texte."""
+    return _BALISE_HTML.sub("", valeur or "").strip()
 
 
 def parse_feed(contenu: bytes, source: str) -> list[dict]:
@@ -26,10 +44,10 @@ def parse_feed(contenu: bytes, source: str) -> list[dict]:
         items.append({
             "source": source,
             "guid": entry.get("id", lien),
-            "titre": entry.get("title", "").strip(),
-            "extrait": entry.get("summary", "").strip(),
+            "titre": _texte(entry.get("title")),
+            "extrait": _texte(entry.get("summary")),
             "lien": lien,
             "date_publication": _date_utc(entry),
-            "rubrique": _rubrique(lien),
+            "rubrique": _rubrique(entry, lien),
         })
     return items

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/" version="2.0">
+  <channel>
+    <title>Derniers articles</title>
+    <link>https://www.nicematin.com/</link>
+    <description/>
+    <atom:link xmlns:atom="http://www.w3.org/2005/Atom" href="https://www.nicematin.com/rss" type="application/rss+xml" rel="self"/>
+    <language>fr</language>
+    <item>
+      <title><![CDATA[« Ces 3,5 millions d’euros je les ai… mais ils sont encore dans votre poche » : le sanctuaire de Notre-Dame de Laghet lance un appel aux dons]]></title>
+      <link>https://www.nicematin.com/societe/religion/ces-3-5-millions-d-euros-je-les-ai-mais-ils-sont-encore-dans-votre-poche-le-sanctuaire-de-notre-dame-de-laghet-lance-un-appel-aux-dons-10769994</link>
+      <description><![CDATA[Le « petit Lourdes niçois » lance une collecte de dons pour financer un chantier de rénovation estimé à 3,5 millions d’euros. Le diocèse de Nice prévoit de prendre en charge les travaux.]]></description>
+      <guid isPermaLink="true">https://www.nicematin.com/societe/religion/ces-3-5-millions-d-euros-je-les-ai-mais-ils-sont-encore-dans-votre-poche-le-sanctuaire-de-notre-dame-de-laghet-lance-un-appel-aux-dons-10769994</guid>
+      <pubDate>Mon, 30 Nov 2026 09:15:05 +0100</pubDate>
+      <media:content width="1200" height="800" url="https://assets.nicematin.com/articles/10/76/99/94/OG-10769994-1200-800-996c35b_upload-1-hm3xxr1grwwl-image-a20261105t043240-m-10-163-0-4-2q-321-862-12-f.jpg" type="image/jpg">
+        <media:description type="plain">Le sanctuaire de Notre-Dame de Laghet se trouve sur la commune de La Trinité. </media:description>
+        <media:credit scheme="urn:ebu">Photo Jean-François Ottonello</media:credit>
+      </media:content>
+    </item><item>
+      <title><![CDATA[« Ce lieu n’existe nulle part ailleurs » : on a visité l’ancienne batterie militaire de Mauvanne à Hyères entièrement réhabilitée]]></title>
+      <link>https://www.nicematin.com/societe/urbanisme/ce-lieu-n-existe-nulle-part-ailleurs-on-a-visite-l-ancienne-batterie-militaire-de-mauvanne-a-hyeres-entierement-rehabilitee-10769346</link>
+      <description><![CDATA[Acquise aux enchères fin 2021 et entièrement rénovée durant plus de trois ans, l’ancienne batterie de Mauvanne et les blockhaus qui la jouxtent ont fait peau neuve. Un lieu unique qui domine la mer, et dont l’utilisation future reste à définir.]]></description>
+      <guid isPermaLink="true">https://www.nicematin.com/societe/urbanisme/ce-lieu-n-existe-nulle-part-ailleurs-on-a-visite-l-ancienne-batterie-militaire-de-mauvanne-a-hyeres-entierement-rehabilitee-10769346</guid>
+      <pubDate>Mon, 30 Nov 2026 09:11:04 +0100</pubDate>
+      <media:content width="1200" height="800" url="https://assets.nicematin.com/articles/10/76/93/46/OG-10769346-1200-800-bec6f80_ftp-1-uizgbqzuizoz-20261126nim3981.jpg" type="image/jpg">
+        <media:description type="plain">Cour, bâtiments, enceinte, blockhaus, c’est un travail titanesque qui a été mené sur l’ancienne batterie de Mauvanne. Désormais configuré pour accueillir du public, le site attend de connaître son ou ses futurs usages…</media:description>
+        <media:credit scheme="urn:ebu">LE PARC VALERIE  / PHOTOPQR/NICE MATIN/MAXPPP</media:credit>
+      </media:content>
+    </item><item>
+      <title><![CDATA[Il avait revendiqué l’attentat du 14-Juillet à Nice : Adrien Guihal et six autres djihadistes condamnés à la perpétuité]]></title>
+      <link>https://www.nicematin.com/societe/justice/sept-jihadistes-francais-condamnes-a-la-perpetuite-par-la-justice-irakienne-dont-adrien-guihal-qui-avait-revendique-l-attentat-du-14-juillet-a-nice-10770291</link>
+      <description><![CDATA[La justice irakienne a condamné sept jihadistes français à la perpétuité pour appartenance à l’EI, lors du procès de 47 Français transférés de Syrie. Parmi eux, Adrien Guihal, qui avait revendiqué l’attentat du 14-Juillet à Nice.]]></description>
+      <guid isPermaLink="true">https://www.nicematin.com/societe/justice/sept-jihadistes-francais-condamnes-a-la-perpetuite-par-la-justice-irakienne-dont-adrien-guihal-qui-avait-revendique-l-attentat-du-14-juillet-a-nice-10770291</guid>
+      <pubDate>Mon, 30 Nov 2026 09:05:04 +0100</pubDate>
+      <media:content width="1200" height="800" url="https://assets.nicematin.com/articles/10/77/02/91/OG-10770291-1200-800-8eef864_ftp-1-pk2l3nqxsxww-afp-d6qz9nu.jpg" type="image/jpg">
+        <media:description type="plain">(FILES) A handout image provided by the Syrian Democratic Forces (SDF) on May 24, 2018 shows a portrait of French jihadist Adrien Guihal, known as the voice that claimed 2016 attacks in France for the Islamic State group. The first-instance trial of three women who returned from Syria opens in Paris on November 9, 2026. One of them is the wife of French jihadist Adrien Guihal, who claimed the 2016 attacks in Nice and Magnanville on behalf of the Islamic State group. (Photo by Syrian Democratic Forces / AFP) / == RESTRICTED TO EDITORIAL USE - MANDATORY CREDIT "AFP PHOTO / HO / SYRIAN DEMOCRATIC FORCES (SDF) - NO MARKETING NO ADVERTISING CAMPAIGNS - DISTRIBUTED AS A SERVICE TO CLIENTS ==</media:description>
+        <media:credit scheme="urn:ebu">- / AFP</media:credit>
+      </media:content>
+    </item>
+  </channel>
+</rss>

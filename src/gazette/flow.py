@@ -1,10 +1,9 @@
-"""Flow Prefect : collecte d'une source -> bronze."""
+"""Flows Prefect : collecte des sources actives de sources.csv -> bronze."""
 from prefect import flow, get_run_logger, task
 
 from gazette.bronze import ecrire_bronze, fetch_feed
 from gazette.collecte import parse_feed
-
-URL_LEMONDE = "https://www.lemonde.fr/rss/une.xml"
+from gazette.sources import charger_sources
 
 
 @task(retries=2, retry_delay_seconds=60)
@@ -23,7 +22,8 @@ def ecrire(items: list[dict], source: str, url: str) -> str:
 
 
 @flow(name="collecte-bronze")
-def collecte(source: str = "lemonde", url: str = URL_LEMONDE) -> str:
+def collecte(source: str, url: str) -> str:
+    """Une source -> un fichier bronze."""
     logger = get_run_logger()
     items = parser(telecharger(url), source)
     chemin = ecrire(items, source, url)
@@ -31,5 +31,22 @@ def collecte(source: str = "lemonde", url: str = URL_LEMONDE) -> str:
     return chemin
 
 
+@flow(name="collecte-toutes-sources")
+def collecte_toutes() -> dict[str, str]:
+    """Toutes les sources actives. Une source en échec n'empêche pas les autres."""
+    logger = get_run_logger()
+    resultats, echecs = {}, []
+    for s in charger_sources():
+        try:
+            resultats[s["slug"]] = collecte(s["slug"], s["url_flux"])
+        except Exception:
+            logger.exception("Échec de la collecte pour %s", s["slug"])
+            echecs.append(s["slug"])
+    if echecs:
+        # Le flow passe en Failed (visible dans Prefect) mais les autres sources sont écrites.
+        raise RuntimeError(f"Sources en échec : {', '.join(echecs)}")
+    return resultats
+
+
 if __name__ == "__main__":
-    collecte()
+    collecte_toutes()

@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+	xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"
+	xmlns:media="http://search.yahoo.com/mrss/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:gml="http://www.opengis.net/gml"
+	xmlns:taxo="http://purl.org/rss/1.0/modules/taxonomy/"
+	xmlns:georss="http://www.georss.org/georss"
+	xmlns:geo="http://www.w3.org/2003/01/geo/wgs84_pos#" xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+	<channel>
+		<title>Le Progrès : info et actu nationale et régionale - Rhône, Loire, Ain, Haute-Loire et Jura | Le Progrès</title>
+		<description>Actualités A la une générale : en direct, photos et vidéos. Restez informés avec Le Progrès</description>
+		<link>https://www.leprogres.fr/</link>
+        <atom:link href="https://www.leprogres.fr//rss" rel="self" type="application/rss+xml" />
+        <language>fr-FR</language>
+		<copyright>Le Progrès</copyright>
+		<lastBuildDate>Mon, 30 Nov 2026 08:35:59 GMT</lastBuildDate>
+				<ttl>15</ttl>
+		<image>
+			<title>Le Progrès : info et actu nationale et régionale - Rhône, Loire, Ain, Haute-Loire et Jura | Le Progrès</title>
+      <url>https://cdn-files.prsmedia.fr/files/fr/images/RSS/logoLPR.png</url>
+			<link>https://www.leprogres.fr/</link>
+		</image>
+    <item>
+                <title>Économie. « Lyon réunit tous les facteurs » : avec les data centers, l’IA accélère la course aux mégawatts</title>
+       			<link>https://www.leprogres.fr/economie/2026/11/30/data-centers-l-ia-accelere-la-course-aux-megawatts</link>
+			<guid>https://www.leprogres.fr/economie/2026/11/30/data-centers-l-ia-accelere-la-course-aux-megawatts</guid>
+			<description>
+        <![CDATA[
+                   Portés par les promesses de l’intelligence artificielle, les projets de data centers se multiplient autour de Lyon. On en recense une petite dizaine et ils représentent déjà des investissements de plusieurs centaines de millions d’euros.
+                ]]>
+      </description>
+			<category domain="https://www.leprogres.fr/economie">Économie</category>
+			<category domain="https://www.leprogres.fr/economie/innovation-et-start-up">Innovation et Start-Up</category>
+			<category domain="https://www.leprogres.fr/edition-est-lyonnais/venissieux">Vénissieux</category>
+			<category domain="https://www.leprogres.fr/edition-est-lyonnais/venissieux-bassin">Vénissieux-bassin</category>
+			<category domain="https://www.leprogres.fr/edition-est-lyonnais">Édition Est Lyonnais</category>
+			<category domain="https://www.leprogres.fr/rhone">Rhône</category>
+			<category domain="https://www.leprogres.fr/format/selection-de-la-redaction-69">Sélection de la rédaction 69</category>
+			<category domain="https://www.leprogres.fr/edition-lyon-villeurbanne/lyon">Lyon</category>
+			<category domain="https://www.leprogres.fr/edition-lyon-villeurbanne">Édition Lyon - Villeurbanne</category>
+			<category domain="https://www.leprogres.fr/fil-info">Fil Info</category>
+			<pubDate>Mon, 30 Nov 2026 06:00:00 GMT</pubDate>
+		</item><item>
+                <title>Justice. Procès Sarkozy : « L’affaire anticorruption du siècle », selon l'avocat d'une association</title>
+       			<link>https://www.leprogres.fr/faits-divers-justice/2026/11/30/proces-sarkozy-l-affaire-anticorruption-du-siecle-selon-l-avocat-d-une-association</link>
+			<guid>https://www.leprogres.fr/faits-divers-justice/2026/11/30/proces-sarkozy-l-affaire-anticorruption-du-siecle-selon-l-avocat-d-une-association</guid>
+			<description>
+        <![CDATA[
+                   Coauteur d’un livre de conversations autour du procès de Nicolas Sarkozy sur le financement libyen présumé de sa campagne de 2007, l’avocat pénaliste Vincent Brengarth, qui représente l’association Sherpa dans ce dossier, ne voit pas d’autre issue possible au délibéré de la cour d’appel qu’une confirmation de la culpabilité de Nicolas Sarkozy, et d’une peine de prison ferme. Mais il ne s’en réjouit pas.
+                ]]>
+      </description>
+			<category domain="https://www.leprogres.fr/faits-divers-justice">Faits-divers - Justice</category>
+			<category domain="https://www.leprogres.fr/faits-divers-justice/crime-delit-et-contravention">Crime, délit et contravention</category>
+			<category domain="https://www.leprogres.fr/politique">Politique</category>
+			<category domain="https://www.leprogres.fr/politique/les-republicains">Les Républicains</category>
+			<category domain="https://www.leprogres.fr/france-monde">France - Monde</category>
+			<category domain="https://www.leprogres.fr/fil-info">Fil Info</category>
+			<pubDate>Mon, 30 Nov 2026 06:00:00 GMT</pubDate>
+		</item><item>
+                <title>Saint-Etienne. Décryptage : pourquoi et comment Gaël Perdriau peut-il sortir de prison ?</title>
+       			<link>https://www.leprogres.fr/faits-divers-justice/2026/11/30/decryptage-pourquoi-et-comment-gael-perdriau-peut-il-sortir-de-prison</link>
+			<guid>https://www.leprogres.fr/faits-divers-justice/2026/11/30/decryptage-pourquoi-et-comment-gael-perdriau-peut-il-sortir-de-prison</guid>
+			<description>
+        <![CDATA[
+                   À la différence des autres protagonistes de l’affaire de la sextape, définitivement condamnés, l’ancien maire de Saint-Étienne a fait appel. Il n’est donc pas en exécution de peine et peut, comme tout prévenu, demander à sortir de prison. C’est la chambre de l’instruction de la cour d’appel qui, en principe le 14 décembre, remettra ou non Gaël Perdriau en liberté. Selon quels critères ?
+                ]]>
+      </description>
+			<category domain="https://www.leprogres.fr/faits-divers-justice/affaire-perdriau">Affaire Perdriau</category>
+			<category domain="https://www.leprogres.fr/faits-divers-justice">Faits-divers - Justice</category>
+			<category domain="https://www.leprogres.fr/faits-divers-justice/crime-delit-et-contravention">Crime, délit et contravention</category>
+			<category domain="https://www.leprogres.fr/politique">Politique</category>
+			<category domain="https://www.leprogres.fr/edition-loire-sud/saint-etienne">Saint-Étienne</category>
+			<category domain="https://www.leprogres.fr/edition-loire-sud/saint-etienne-ville">Saint-Etienne-ville</category>
+			<category domain="https://www.leprogres.fr/edition-loire-sud">Édition Loire Sud</category>
+			<category domain="https://www.leprogres.fr/loire">Loire</category>
+			<category domain="https://www.leprogres.fr/format/selection-de-la-redaction-42">Sélection de la rédaction 42</category>
+			<category domain="https://www.leprogres.fr/format/selection-abonne">Sélection abonné</category>
+			<category domain="https://www.leprogres.fr/fil-info">Fil Info</category>
+			<pubDate>Mon, 30 Nov 2026 07:00:00 GMT</pubDate>
+		</item>
+	</channel>
+</rss>

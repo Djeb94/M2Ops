@@ -9,6 +9,7 @@
     WORKDIR /app
     COPY --from=build /install /usr/local
     COPY src/ ./src/
+    COPY sources.csv ./
     ENV PYTHONPATH=/app/src \
         PYTHONUNBUFFERED=1
     RUN useradd --create-home gazette && mkdir -p /app/data && chown gazette /app/data
