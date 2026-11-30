@@ -39,7 +39,7 @@ def collecte(source: str, url: str) -> dict:
 
 
 @flow(name="collecte-toutes-sources")
-def collecte_toutes() -> dict[str, str]:
+def collecte_toutes() -> dict[str, dict]:
     """Toutes les sources actives. Une source en échec n'empêche pas les autres."""
     logger = get_run_logger()
     resultats, echecs = {}, []

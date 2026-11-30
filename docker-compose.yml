@@ -26,6 +26,8 @@ services:
     build:
       context: .
       target: runtime
+    command: ["python", "-m", "gazette.planif"]
+    restart: unless-stopped
     environment:
       PREFECT_API_URL: http://prefect:4200/api
       DATABASE_URL: postgresql://gazette:${POSTGRES_PASSWORD:-gazette_dev}@postgres:5432/gazette
