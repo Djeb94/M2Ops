@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/" version="2.0">
+  <channel>
+    <language>fr</language>
+    <lastBuildDate>Mon, 30 Nov 2026 13:44:12 +0100</lastBuildDate>
+    <title>La Croix.com - Les derniers articles : La Croix</title>
+    <description>La Croix.com - Les derniers articles : La Croix</description>
+    <link>https://www.la-croix.com/</link>
+    <item>
+      <title>Guerre au Moyen-Orient : force internationale à Gaza ; frappes entre houthistes et saoudiens</title>
+      <link>https://www.la-croix.com/international/direct-guerre-iran-israel-usa-jour-275-moyen-orient-bilan-resume-aujourdhui-20261130</link>
+      <pubDate>Mon, 30 Nov 2026 13:43:53 +0100</pubDate>
+      <description>Israël a décidé d’autoriser un « premier déploiement pilote » de la Force internationale de stabilisation à  Gaza. Les forces saoudiennes et les houthistes du Yémen ont de nouveau échangé des frappes. Suivez l’actualité de la guerre au Moyen-Orient ce lundi 30 novembre.</description>
+      <guid>https://www.la-croix.com/international/direct-guerre-iran-israel-usa-jour-275-moyen-orient-bilan-resume-aujourdhui-20261130</guid>
+      <dc:creator>La Croix (avec AFP)</dc:creator>
+      <enclosure url="https://i.la-croix.com/x/2026/11/30/2602021-un-rassemblement-a-eu-lieu-devant-le-siege-des-ope.jpg" length="100000" type="image/jpeg"/>
+    </item><item>
+      <title>Après 60 ans, le sport pour repousser les limites de l’âge : « J’y ai pris goût, j’en ressors revigorée ! »</title>
+      <link>https://www.la-croix.com/sport/apres-60-ans-le-sport-pour-repousser-les-limites-de-l-age-jy-ai-pris-gout-jen-ressors-revigoree-20261130</link>
+      <pubDate>Mon, 30 Nov 2026 13:06:16 +0100</pubDate>
+      <description>Longtemps associée à la jeunesse et à la performance, la pratique sportive séduit de plus en plus les seniors. Qu’ils aient toujours bougé ou qu’ils s’y mettent sur le tard, ces derniers y trouvent une alliée précieuse pour leur santé physique et morale.</description>
+      <guid>https://www.la-croix.com/sport/apres-60-ans-le-sport-pour-repousser-les-limites-de-l-age-jy-ai-pris-gout-jen-ressors-revigoree-20261130</guid>
+      <dc:creator>Benjamin Bousquet</dc:creator>
+      <enclosure url="https://i.la-croix.com/x/2026/11/30/2593823-lors-du-match-d-ouverture-du-tournoi-des-quatre-co.jpg" length="100000" type="image/jpeg"/>
+    </item><item>
+      <title>« Un nouveau visage gravé dans notre cœur » : nos lecteurs se réjouissent de l'expérience « Faut qu’on parle »</title>
+      <link>https://www.la-croix.com/a-vif/un-nouveau-visage-grave-dans-notre-cour-nos-lecteurs-se-rejouissent-de-l-experience-faut-qu-on-parle-20261130</link>
+      <pubDate>Mon, 30 Nov 2026 12:09:01 +0100</pubDate>
+      <description>Avec près de 6 000 participants, « Faut qu’on parle » a connu le même succès que les deux premières éditions. Vous avez été nombreux, chers lecteurs, à vous inscrire et à nous faire part de votre expérience.</description>
+      <guid>https://www.la-croix.com/a-vif/un-nouveau-visage-grave-dans-notre-cour-nos-lecteurs-se-rejouissent-de-l-experience-faut-qu-on-parle-20261130</guid>
+      <dc:creator>Sophie Gratelle</dc:creator>
+      <enclosure url="https://i.la-croix.com/x/2026/11/30/2602151-deux-participants-a-l-operation-faut-quon-parle-da.jpg" length="100000" type="image/jpeg"/>
+    </item>
+  </channel>
+</rss>

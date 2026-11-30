@@ -3,6 +3,7 @@ import time
 
 from prefect import flow, get_run_logger, task
 
+from gazette import etat
 from gazette.bronze import fetch_feed
 from gazette.brut import ecrire_items
 from gazette.collecte import parse_feed
@@ -16,7 +17,10 @@ def telecharger(url: str) -> bytes:
 
 @task
 def parser(contenu: bytes, source: str) -> list[dict]:
-    return parse_feed(contenu, source)
+    items = parse_feed(contenu, source)
+    if not items:  # 200 mais rien d'exploitable (page HTML, XML cassé) : c'est un échec
+        raise ValueError(f"source={source} : flux vide ou illisible")
+    return items
 
 
 @task
@@ -40,15 +44,25 @@ def collecte(source: str, url: str) -> dict:
 
 @flow(name="collecte-toutes-sources")
 def collecte_toutes() -> dict[str, dict]:
-    """Toutes les sources actives. Une source en échec n'empêche pas les autres."""
+    """Sources actives et éveillées. Une source en échec n'empêche pas les autres."""
     logger = get_run_logger()
     resultats, echecs = {}, []
-    for s in charger_sources():
-        try:
-            resultats[s["slug"]] = collecte(s["slug"], s["url_flux"])
-        except Exception:
-            logger.exception("Échec de la collecte pour %s", s["slug"])
-            echecs.append(s["slug"])
+    with etat.connexion() as conn:
+        etat.synchroniser(conn, charger_sources(actives_seulement=False))
+        eveillees, endormies = etat.repartir(etat.sources_actives(conn))
+        for s in endormies:  # WARNING : visible dans Prefect, quelqu'un doit la réveiller
+            logger.warning(
+                "source=%s EN SOMMEIL (%d échecs consécutifs), non collectée",
+                s["slug"], s["echecs_consecutifs"],
+            )
+        for s in eveillees:
+            try:
+                resultats[s["slug"]] = collecte(s["slug"], s["url_flux"])
+                etat.noter_reussite(conn, s["slug"])
+            except Exception:
+                n = etat.noter_echec(conn, s["slug"])
+                logger.exception("source=%s échec %d/%d", s["slug"], n, etat.SEUIL_SOMMEIL)
+                echecs.append(s["slug"])
     if echecs:
         # Le flow passe en Failed (visible dans Prefect) mais les autres sources sont écrites.
         raise RuntimeError(f"Sources en échec : {', '.join(echecs)}")

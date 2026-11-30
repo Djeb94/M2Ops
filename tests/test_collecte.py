@@ -18,6 +18,10 @@ ATTENDUS = {
     "leprogres": ("2026-11-30T06:00:00+00:00", "Économie"),      # <category>, GMT
     "nicematin": ("2026-11-30T08:15:05+00:00", "societe"),       # URL
     "dna": ("2026-11-30T05:30:00+00:00", "Économie"),            # <category>, GMT
+    "lacroix": ("2026-11-30T12:43:53+00:00", "international"),   # URL
+    "humanite": ("2026-11-30T13:01:00+00:00", "Société"),        # <category>
+    "20minutes": ("2026-11-30T10:58:35+00:00", "Justice"),       # <category>
+    "laprovence": ("2026-11-30T12:03:20+00:00", "Vidéos"),       # <category> (vidéo : TD 4)
 }
 
 
