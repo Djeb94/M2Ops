@@ -1,0 +1,8 @@
+10:59:48.322 | INFO    | Flow run 'broad-gaur' - source=lemonde recus=16 ecrits=0 ignores=16 duree_s=0.14
+10:59:50.891 | INFO    | Flow run 'fascinating-phoenix' - source=franceinfo recus=31 ecrits=0 ignores=31 duree_s=0.32
+10:59:53.439 | INFO    | Flow run 'liberal-goldfish' - source=liberation recus=50 ecrits=0 ignores=50 duree_s=0.44
+10:59:56.324 | INFO    | Flow run 'vociferous-shrew' - source=lefigaro recus=19 ecrits=0 ignores=19 duree_s=0.20
+10:59:59.065 | INFO    | Flow run 'woodoo-sambar' - source=ladepeche recus=100 ecrits=0 ignores=100 duree_s=0.24
+10:59:59.953 | INFO    | Flow run 'almond-limpet' - source=leprogres recus=20 ecrits=0 ignores=20 duree_s=0.72
+11:00:02.394 | INFO    | Flow run 'eggplant-mayfly' - source=nicematin recus=50 ecrits=0 ignores=50 duree_s=0.27
+11:00:05.969 | INFO    | Flow run 'silent-slug' - source=dna recus=20 ecrits=0 ignores=20 duree_s=1.03

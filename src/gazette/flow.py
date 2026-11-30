@@ -1,7 +1,10 @@
-"""Flows Prefect : collecte des sources actives de sources.csv -> bronze."""
+"""Flows Prefect : collecte des sources actives de sources.csv -> articles_bruts/."""
+import time
+
 from prefect import flow, get_run_logger, task
 
-from gazette.bronze import ecrire_bronze, fetch_feed
+from gazette.bronze import fetch_feed
+from gazette.brut import ecrire_items
 from gazette.collecte import parse_feed
 from gazette.sources import charger_sources
 
@@ -17,18 +20,22 @@ def parser(contenu: bytes, source: str) -> list[dict]:
 
 
 @task
-def ecrire(items: list[dict], source: str, url: str) -> str:
-    return str(ecrire_bronze(items, source, url))
+def ecrire(items: list[dict]) -> dict:
+    return ecrire_items(items)
 
 
-@flow(name="collecte-bronze")
-def collecte(source: str, url: str) -> str:
-    """Une source -> un fichier bronze."""
+@flow(name="collecte-source")
+def collecte(source: str, url: str) -> dict:
+    """Une source -> articles_bruts/<source>/, une ligne de journal structurée."""
     logger = get_run_logger()
-    items = parser(telecharger(url), source)
-    chemin = ecrire(items, source, url)
-    logger.info("%s : %d items écrits dans %s", source, len(items), chemin)
-    return chemin
+    debut = time.monotonic()
+    compteurs = ecrire(parser(telecharger(url), source))
+    compteurs["duree_s"] = round(time.monotonic() - debut, 2)
+    logger.info(
+        "source=%s recus=%d ecrits=%d ignores=%d duree_s=%.2f",
+        source, compteurs["recus"], compteurs["ecrits"], compteurs["ignores"], compteurs["duree_s"],
+    )
+    return compteurs
 
 
 @flow(name="collecte-toutes-sources")
