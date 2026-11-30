@@ -4,15 +4,15 @@ import time
 from prefect import flow, get_run_logger, task
 
 from gazette import etat
-from gazette.bronze import fetch_feed
+from gazette.bronze import Telechargement, fetch_feed
 from gazette.brut import ecrire_items
 from gazette.collecte import parse_feed
 from gazette.sources import charger_sources
 
 
 @task(retries=2, retry_delay_seconds=60)
-def telecharger(url: str) -> bytes:
-    return fetch_feed(url)
+def telecharger(url: str, etag: str | None, last_modified: str | None) -> Telechargement:
+    return fetch_feed(url, etag, last_modified)
 
 
 @task
@@ -29,15 +29,23 @@ def ecrire(items: list[dict]) -> dict:
 
 
 @flow(name="collecte-source")
-def collecte(source: str, url: str) -> dict:
+def collecte(
+    source: str, url: str, etag: str | None = None, last_modified: str | None = None
+) -> dict:
     """Une source -> articles_bruts/<source>/, une ligne de journal structurée."""
     logger = get_run_logger()
     debut = time.monotonic()
-    compteurs = ecrire(parser(telecharger(url), source))
+    t = telecharger(url, etag, last_modified)
+    if t.contenu is None:  # 304 : flux inchangé, rien à parser ni à écrire
+        compteurs = {"http": 304, "recus": 0, "ecrits": 0, "ignores": 0}
+    else:
+        compteurs = {"http": 200, **ecrire(parser(t.contenu, source))}
+    compteurs.update(etag=t.etag, last_modified=t.last_modified)
     compteurs["duree_s"] = round(time.monotonic() - debut, 2)
     logger.info(
-        "source=%s recus=%d ecrits=%d ignores=%d duree_s=%.2f",
-        source, compteurs["recus"], compteurs["ecrits"], compteurs["ignores"], compteurs["duree_s"],
+        "source=%s http=%d recus=%d ecrits=%d ignores=%d duree_s=%.2f",
+        source, compteurs["http"], compteurs["recus"], compteurs["ecrits"],
+        compteurs["ignores"], compteurs["duree_s"],
     )
     return compteurs
 
@@ -57,8 +65,9 @@ def collecte_toutes() -> dict[str, dict]:
             )
         for s in eveillees:
             try:
-                resultats[s["slug"]] = collecte(s["slug"], s["url_flux"])
-                etat.noter_reussite(conn, s["slug"])
+                r = collecte(s["slug"], s["url_flux"], s["etag"], s["last_modified"])
+                etat.noter_reussite(conn, s["slug"], r["etag"], r["last_modified"])
+                resultats[s["slug"]] = r
             except Exception:
                 n = etat.noter_echec(conn, s["slug"])
                 logger.exception("source=%s échec %d/%d", s["slug"], n, etat.SEUIL_SOMMEIL)

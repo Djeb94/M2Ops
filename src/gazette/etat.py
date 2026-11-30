@@ -16,7 +16,11 @@ def synchroniser(conn, sources: list[dict]) -> None:
         conn.execute(
             "INSERT INTO sources (slug, nom, type, url_flux, actif) VALUES (%s, %s, %s, %s, %s)"
             " ON CONFLICT (slug) DO UPDATE SET nom = EXCLUDED.nom, type = EXCLUDED.type,"
-            " url_flux = EXCLUDED.url_flux, actif = EXCLUDED.actif",
+            " url_flux = EXCLUDED.url_flux, actif = EXCLUDED.actif,"
+            # Un ETag ne vaut que pour une URL : si l'URL change, on oublie les validateurs.
+            " etag = CASE WHEN sources.url_flux = EXCLUDED.url_flux THEN sources.etag END,"
+            " last_modified = CASE WHEN sources.url_flux = EXCLUDED.url_flux"
+            " THEN sources.last_modified END",
             (s["slug"], s["nom"], s["type"], s["url_flux"], s["actif"].strip().lower() == "oui"),
         )
 
@@ -29,16 +33,20 @@ def repartir(sources: list[dict], seuil: int = SEUIL_SOMMEIL) -> tuple[list[dict
 
 
 def sources_actives(conn) -> list[dict]:
-    lignes = conn.execute(
-        "SELECT slug, url_flux, echecs_consecutifs FROM sources WHERE actif ORDER BY slug"
-    ).fetchall()
-    return [{"slug": a, "url_flux": b, "echecs_consecutifs": c} for a, b, c in lignes]
+    curseur = conn.execute(
+        "SELECT slug, url_flux, echecs_consecutifs, etag, last_modified"
+        " FROM sources WHERE actif ORDER BY slug"
+    )
+    colonnes = [c.name for c in curseur.description]
+    return [dict(zip(colonnes, ligne)) for ligne in curseur.fetchall()]
 
 
-def noter_reussite(conn, slug: str) -> None:
+def noter_reussite(conn, slug: str, etag: str | None, last_modified: str | None) -> None:
+    """Réussite (y compris 304) : compteur à zéro, validateurs gardés pour le prochain passage."""
     conn.execute(
-        "UPDATE sources SET derniere_reussite = now(), echecs_consecutifs = 0 WHERE slug = %s",
-        (slug,),
+        "UPDATE sources SET derniere_reussite = now(), echecs_consecutifs = 0,"
+        " etag = %s, last_modified = %s WHERE slug = %s",
+        (etag, last_modified, slug),
     )
 
 
