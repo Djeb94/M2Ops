@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	
+	xmlns:media="http://search.yahoo.com/mrss/"
+	>
+
+<channel>
+	<title>L&#039;Humanité</title>
+	<atom:link href="https://www.humanite.fr/feed" rel="self" type="application/rss+xml" />
+	<link>https://www.humanite.fr</link>
+	<description>Actualités, informations, débats et décryptages d’un media indépendant</description>
+	<lastBuildDate>Mon, 30 Nov 2026 12:49:09 +0000</lastBuildDate>
+	<language>fr-FR</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	<generator>https://wordpress.org/?v=6.9.12</generator>
+
+<image>
+	<url>https://www.humanite.fr/wp-content/uploads/2024/07/H_Humanite_Rond.svg?w=32</url>
+	<title>L&#039;Humanité</title>
+	<link>https://www.humanite.fr</link>
+	<width>32</width>
+	<height>32</height>
+</image> 
+<site xmlns="com-wordpress:feed-additions:1">216345055</site>	<item>
+		<title>Rima Hassan condamnée pour apologie du terrorisme : « Une décision illisible » pour son avocat</title>
+		<link>https://www.humanite.fr/societe/justice/rima-hassan-condamnee-pour-apologie-du-terrorisme-une-decision-illisible-pour-son-avocat</link>
+		
+		<dc:creator><![CDATA[Elisabeth Fleury]]></dc:creator>
+		<pubDate>Mon, 30 Nov 2026 13:01:00 +0000</pubDate>
+				<category><![CDATA[Société]]></category>
+		<guid isPermaLink="false">https://www.humanite.fr/?p=4002450</guid>
+
+					<description><![CDATA[L’eurodéputée Rima Hassan était attendue à la 10ᵉ chambre correctionnelle de Paris, où a été rendu le verdict dans son procès pour « apologie du terrorisme ». Jugée sur la publication d’un tweet, rapidement supprimé, contenant une citation de Kozo Okamoto, l’élue a été condamnée à six mois de prison avec sursis, sans peine d’inéligibilité. Son avocat, Maître Vincent Brengarth, réagit à ce jugement et revient sur les contradictions de cette décision.]]></description>
+		
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">4002450</post-id><media:content url="https://www.humanite.fr/wp-content/uploads/2026/11/RH-minia.webp?w=1200" medium="image"/>
+<surtitre>Vidéo</surtitre>
+	</item><item>
+		<title>Crise dans les centres anticancéreux : pourquoi c&#8217;était évitable</title>
+		<link>https://www.humanite.fr/societe/crise/crise-dans-les-centres-anticancereux-pourquoi-cetait-evitable</link>
+		
+		<dc:creator><![CDATA[Christophe Prudhomme]]></dc:creator>
+		<pubDate>Mon, 30 Nov 2026 12:49:00 +0000</pubDate>
+				<category><![CDATA[Société]]></category>
+		<guid isPermaLink="false">https://www.humanite.fr/?p=3998602</guid>
+
+					<description><![CDATA[En 2025, les vingt centres de lutte contre le cancer (CLCC) accusaient déjà un déficit cumulé de 23 millions d’euros. En 2026, la situation se dégrade, avec une prévision de triplement de ce déficit. Le réseau Unicancer, représentation institutionnelle de ces établissements, explique cette situation par un sous-financement, lié à la non prise en compte de l’inflation,…]]></description>
+		
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">3998602</post-id><media:content url="https://www.humanite.fr/wp-content/uploads/2024/02/Vignette_2024_chronique_prudhomme.png?w=1200" medium="image"/>
+<surtitre>Chronique</surtitre>
+	</item><item>
+		<title>En Slovénie, la gauche portée par Luka Mesec remporte la mairie de Ljubljana</title>
+		<link>https://www.humanite.fr/monde/elections-municipales/en-slovenie-la-gauche-portee-par-luka-mesec-remporte-la-mairie-de-ljubljana</link>
+		
+		<dc:creator><![CDATA[Vadim Kamenka]]></dc:creator>
+		<pubDate>Mon, 30 Nov 2026 11:23:06 +0000</pubDate>
+				<category><![CDATA[Monde]]></category>
+		<guid isPermaLink="false">https://www.humanite.fr/?p=4001832</guid>
+
+					<description><![CDATA[À Ljubljana, la capitale slovène, la gauche a mis un terme aux vingt années de pouvoir de Zoran Janković, dimanche 29 novembre. Le maire sortant a été renversé par la formation de gauche Levica et Luka Mesec autour d’un programme comprenant gratuité des crèches, refonte des transports, construction de logements et limitation d’Airbnb.]]></description>
+		
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">4001832</post-id><media:content url="https://www.humanite.fr/wp-content/uploads/2026/11/p6-hj-luka-mesec_MAR.jpg?w=1200" medium="image"/>
+<surtitre>Homme du jour</surtitre>
+	</item>
+	</channel>
+</rss>

@@ -10,10 +10,11 @@ def _toutes():
     return charger_sources(actives_seulement=False)
 
 
-def test_quatre_nationales_et_quatre_locales():
-    regions = [s["region"] for s in _toutes()]
-    assert regions.count("National") == 4
-    assert len(regions) - regions.count("National") == 4
+def test_au_moins_quatre_pqn_et_quatre_pqr_actives():
+    # On compte le type (PQN/PQR) et pas la région : Franceinfo est nationale mais pas de la PQN.
+    types = [s["type"] for s in charger_sources()]
+    assert types.count("PQN") >= 4
+    assert types.count("PQR") >= 4
 
 
 def test_slugs_uniques_et_urls_https():
