@@ -13,20 +13,20 @@ Constats faits le 30/11/2026 sur 610 items bruts (12 sources).
 | Préfixe de rubrique retiré du titre | `Justice. Financement libyen…` | groupe EBRA, Nice-Matin |
 | Rubrique en minuscules, sans accents | `Société` / `societe`, `Monde` / `monde` | 12 sources, 2 à 4 graphies par rubrique |
 | Date en UTC | comparaison entre sources | déjà fait à la collecte |
-| Extrait borné à N caractères | bornage : extrait court | N à fixer |
+| Extrait borné à N caractères | bornage : extrait court | 300 caractères (≈ 2 phrases ; assez pour le TD 5) |
 
 ## 2. Règles d'exclusion
 
 | Id | Ce qu'elle écarte | Pourquoi | Exemple observé | Nb au 30/11 |
 |---|---|---|---|---|
 | R01_gabarit | titre contenant `$content` | page de gabarit non rendue | `Vidéo. $content.TitleNoTags` | ≥ 2 |
-| R02_video | titre commençant par `VIDÉO.` / `VIDEO.` / `Vidéo.` | le lien mène à une vidéo, pas à un article | `VIDÉO. Plafonds effondrés…` | à mesurer |
+| R02_video | titre commençant par `VIDÉO.` / `VIDEO.` / `Vidéo.` | le lien mène à une vidéo, pas à un article ; limite : perd quelques vraies infos, taux suivi dans le rapport | `VIDÉO. Plafonds effondrés…` | à mesurer |
 | R03_programme_tv | titre contenant « programme télé » / « programme TV » | pas une information | « …notre programme télé et podcast de la semaine » | 1 |
 | R04_horoscope | rubrique `horoscope` | pas une information | non observé au 30/11 | 0 |
 | R05_publi | rubrique ou titre ancré : « publi-communiqué », « contenu sponsorisé », « en partenariat avec » | contenu payé | non observé au 30/11 | 0 |
 | R06_jeux | rubrique `jeux` | pas une information | non observé au 30/11 | 0 |
 | D01_doublon_exact | même lien, ou même titre normalisé, déjà gardé | même article publié par deux titres d'un groupe | Sarkozy, Trogneux, Mabille ×2 (EBRA) | à mesurer |
-| D02_doublon_approx | Jaccard des mots des titres ≥ 0,8 | même dépêche, titre retouché | « Rima Hassan condamnée… » / « Paris. Apologie… : Rima Hassan condamnée… » | à mesurer |
+| D02_doublon_approx | Jaccard des mots des titres ≥ 0,7 (paire Rima Hassan ≈ 0,76) | même dépêche, titre retouché | « Rima Hassan condamnée… » / « Paris. Apologie… : Rima Hassan condamnée… » | à mesurer |
 
 Les règles sont appliquées dans l'ordre ; un item rejeté garde l'id de la
 première règle qui l'écarte (table `rejets`).
