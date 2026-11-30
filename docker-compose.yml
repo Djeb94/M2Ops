@@ -13,7 +13,7 @@ services:
       retries: 10
 
   prefect:
-    image: prefecthq/prefect:3-latest
+    image: prefecthq/prefect:3.9.5-python3.12
     command: prefect server start --host 0.0.0.0
     ports:
       - "4200:4200"
@@ -30,7 +30,7 @@ services:
       PREFECT_API_URL: http://prefect:4200/api
       DATABASE_URL: postgresql://gazette:${POSTGRES_PASSWORD:-gazette_dev}@postgres:5432/gazette
     volumes:
-      - ./data:/app/data
+      - ./articles_bruts:/app/articles_bruts
     depends_on:
       postgres: { condition: service_healthy }
       prefect: { condition: service_healthy }

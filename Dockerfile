@@ -12,7 +12,7 @@
     COPY sources.csv ./
     ENV PYTHONPATH=/app/src \
         PYTHONUNBUFFERED=1
-    RUN useradd --create-home gazette && mkdir -p /app/data && chown gazette /app/data
+    RUN useradd --create-home gazette && mkdir -p /app/articles_bruts && chown gazette /app/articles_bruts
     USER gazette
     CMD ["python", "-m", "gazette.flow"]
 
