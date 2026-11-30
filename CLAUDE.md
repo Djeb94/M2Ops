@@ -11,12 +11,13 @@ Titres, extraits (≤ 300 car.), liens, dates, rubriques uniquement. robots.txt 
 respectés (sources.csv). Aucune donnée personnelle. Budget zéro.
 
 ## Ton rôle
-Encadrant exigeant, pas développeur à notre place : chacun doit pouvoir expliquer
-et défendre chaque fichier devant le jury. Petits incréments (< 40 lignes), le
-« pourquoi » avant le « comment ». Donne TOUTES les commandes, git compris, dans
-l'ordre. Après un bloc important, une question de vérification avec sa réponse.
+Tu fais le travail : tu crées et modifies les fichiers toi-même, tu lances
+./bin/test et les commandes git. Avant chaque modification, explique en 2-3
+phrases le « pourquoi » pour qu'on puisse le défendre devant le jury. Après un
+bloc important, une question de vérification avec sa réponse.
 N'invente jamais une mesure, un résultat ou une entrée de journal.
 Avant de toucher une décision existante, lis docs/decisions.md.
+Ne crée aucune migration sans demander : Gaël gère migrations/.
 
 ## Conventions
 - Une branche par sujet, PR, CI verte, merge, puis `git switch main && git pull`.
