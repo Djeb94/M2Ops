@@ -27,21 +27,38 @@ Version du 30/11/2026 (TD 3). Couvre le stockage brut et la table `sources`.
 
 ## 2. Table `sources` (PostgreSQL)
 
-**Rôle** : référentiel des sources et état de leur collecte. Créée par migration versionnée.
-**À compléter par Gaël** : outil de migration, nom du fichier de migration, valeurs par défaut.
+**Rôle** : référentiel des sources (configuration) et état de leur collecte (mesuré).
+**Création** : migration SQL versionnée `migrations/001_sources.sql`, appliquée par
+`python -m gazette.migrer` au démarrage du conteneur `app`. Les migrations déjà passées sont
+notées dans la table `schema_migrations` (nom du fichier, date) : relancer ne refait rien.
+**Alimentation** : à chaque passage, `sources.csv` est recopié dans la table (colonnes de
+configuration seulement) ; le collecteur met à jour les colonnes d'état.
 
-| Colonne | Type | Rôle |
-|---|---|---|
-| `nom` | texte | identifiant de la source (slug) |
-| `type` | texte | `PQN` ou `PQR` |
-| `url_flux` | texte | adresse du flux RSS |
-| `actif` | booléen | `false` = source en sommeil, ignorée par le collecteur |
-| `derniere_reussite` | horodatage UTC | dernière collecte réussie |
-| `echecs_consecutifs` | entier | remis à 0 à chaque réussite ; à 3, la source passe en sommeil |
-| `etag` | texte | dernier `ETag` reçu, renvoyé en `If-None-Match` |
-| `last_modified` | texte | dernier `Last-Modified` reçu, renvoyé en `If-Modified-Since` |
+| Colonne | Type SQL | Défaut | Nature | Rôle |
+|---|---|---|---|---|
+| `slug` | `TEXT` (clé primaire) | — | config | identifiant court, même clé que `sources.csv` et `articles_bruts/<slug>/` |
+| `nom` | `TEXT NOT NULL` | — | config | nom affiché (`La Croix`) |
+| `type` | `TEXT NOT NULL` | — | config | `PQN`, `PQR`, `Audiovisuel public` |
+| `url_flux` | `TEXT NOT NULL` | — | config | adresse du flux RSS |
+| `actif` | `BOOLEAN NOT NULL` | `TRUE` | config | **décision humaine** (`sources.csv`) : `false` = jamais collectée (ex. Le Figaro, 403) |
+| `derniere_reussite` | `TIMESTAMPTZ` | `NULL` | état | dernière collecte réussie (200 ou 304) ; `NULL` = jamais réussi |
+| `echecs_consecutifs` | `INTEGER NOT NULL`, `>= 0` | `0` | état | +1 par passage en échec, remis à 0 à la première réussite |
+| `etag` | `TEXT` | `NULL` | état | dernier `ETag` reçu, renvoyé en `If-None-Match` |
+| `last_modified` | `TEXT` | `NULL` | état | dernier `Last-Modified` reçu (tel quel), renvoyé en `If-Modified-Since` |
+
+**Sommeil** : une source `actif = true` avec `echecs_consecutifs >= 3` est **en sommeil** : elle
+n'est plus collectée et chaque passage écrit un `WARNING` dans Prefect. Ce n'est pas `actif` :
+la machine constate, l'humain décide. Réveil manuel, après avoir compris la panne :
+`UPDATE sources SET echecs_consecutifs = 0 WHERE slug = '<slug>';`
+Compte comme échec : erreur HTTP persistante (après backoff), 404/403, timeout, flux sans item.
+
+**Requêtes conditionnelles** (relevé du 30/11) : Franceinfo, La Croix, 20 Minutes et La Provence
+répondent `304` ; Libération et L'Humanité envoient un `ETag` mais renvoient le flux complet ;
+les 5 autres n'envoient aucun validateur. Si `url_flux` change, `etag` et `last_modified` sont effacés.
 
 ## 3. Journal de collecte
 
 Une ligne par source et par passage, dans les journaux Prefect :
-`source=<slug> recus=<n> ecrits=<n> ignores=<n> duree_s=<s>`
+`source=<slug> http=<200|304> recus=<n> ecrits=<n> ignores=<n> duree_s=<s>`
+(`http=304` : flux inchangé, rien téléchargé, `recus=0`). En plus :
+`source=<slug> échec <n>/3` (ERROR) et `source=<slug> EN SOMMEIL (...)` (WARNING).
