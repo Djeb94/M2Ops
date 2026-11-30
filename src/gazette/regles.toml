@@ -1,0 +1,5 @@
+# Règles d'exclusion : true = active. Voir docs/qualite.md.
+[regles]
+R01_gabarit = true
+R02_video = true
+R03_programme_tv = true
