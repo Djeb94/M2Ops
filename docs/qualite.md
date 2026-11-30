@@ -31,6 +31,20 @@ Constats faits le 30/11/2026 sur 610 items bruts (12 sources).
 Les règles sont appliquées dans l'ordre ; un item rejeté garde l'id de la
 première règle qui l'écarte (table `rejets`).
 
+**Activer / désactiver** : table `regles` (migration 003), lue à chaque passage, sans rebuild.
+Toute modification est notée au § 5 (la base ne garde pas l'historique, Git si) :
+```sql
+UPDATE regles SET actif = false, pourquoi = '<raison>', modifie_le = now() WHERE id = 'R02_video';
+```
+
+**Combien chaque règle écarte** (depuis le début, puis pour le dernier passage) :
+```sql
+SELECT regle, count(*) AS rejetes FROM rejets GROUP BY regle ORDER BY rejetes DESC;
+SELECT regle, count(*) AS rejetes FROM rejets
+WHERE run_id = (SELECT run_id FROM rejets ORDER BY traite_le DESC LIMIT 1)
+GROUP BY regle ORDER BY rejetes DESC;
+```
+
 ## 3. Règles écartées et faux positifs
 
 Une recherche naïve sur les mots-clés (« concours », « jeu », « partenaire »)
