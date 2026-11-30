@@ -1,3 +1,4 @@
 feedparser
 requests
 prefect==3.9.5
+psycopg[binary]==3.3.9
