@@ -33,10 +33,11 @@ services:
       PREFECT_API_URL: http://prefect:4200/api
       DATABASE_URL: postgresql://gazette:${POSTGRES_PASSWORD:-gazette_dev}@postgres:5432/gazette
     volumes:
-      - ./articles_bruts:/app/articles_bruts
+      - bruts:/app/articles_bruts
     depends_on:
       postgres: { condition: service_healthy }
       prefect: { condition: service_healthy }
 
 volumes:
   pgdata:
+  bruts:
