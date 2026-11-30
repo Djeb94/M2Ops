@@ -10,6 +10,7 @@
     COPY --from=build /install /usr/local
     COPY src/ ./src/
     COPY sources.csv ./
+    COPY migrations/ ./migrations/
     ENV PYTHONPATH=/app/src \
         PYTHONUNBUFFERED=1
     RUN useradd --create-home gazette && mkdir -p /app/articles_bruts && chown gazette /app/articles_bruts
