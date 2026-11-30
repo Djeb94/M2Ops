@@ -5,7 +5,7 @@ from pathlib import Path
 
 import requests
 
-USER_AGENT = "LaGazette-M2Ops/0.1 (projet etudiant Efrei)"
+USER_AGENT = "LaGazette-M2Ops/0.1 (projet etudiant EFREI)"
 
 
 def fetch_feed(url: str, timeout: int = 20) -> bytes:

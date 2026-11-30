@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+	xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"
+	xmlns:media="http://search.yahoo.com/mrss/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:gml="http://www.opengis.net/gml"
+	xmlns:taxo="http://purl.org/rss/1.0/modules/taxonomy/"
+	xmlns:georss="http://www.georss.org/georss"
+	xmlns:geo="http://www.w3.org/2003/01/geo/wgs84_pos#" xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+	<channel>
+		<title>DNA - Les Dernières Nouvelles d'Alsace : actualité en direct et info en continu à Strasbourg, en Alsace, en France et dans le monde | Les Dernières Nouvelles d'Alsace</title>
+		<description>Toute l’info locale à Strasbourg et en Alsace, et l’actualité en direct en France et dans le monde : faits divers, société, sport, politique, économie, santé, environnement.</description>
+		<link>https://www.dna.fr/</link>
+        <atom:link href="https://www.dna.fr//rss" rel="self" type="application/rss+xml" />
+        <language>fr-FR</language>
+		<copyright>Les Dernières Nouvelles d'Alsace</copyright>
+		<lastBuildDate>Mon, 30 Nov 2026 08:36:00 GMT</lastBuildDate>
+				<ttl>15</ttl>
+		<image>
+			<title>DNA - Les Dernières Nouvelles d'Alsace : actualité en direct et info en continu à Strasbourg, en Alsace, en France et dans le monde | Les Dernières Nouvelles d'Alsace</title>
+      <url>https://cdn-files.prsmedia.fr/files/fr/images/RSS/logoDNA.png</url>
+			<link>https://www.dna.fr/</link>
+		</image>
+    <item>
+                <title>Haut-Rhin. À Petit-Landau, le projet d’hyper data center avance malgré les inquiétudes de riverains et d’associations</title>
+       			<link>https://www.dna.fr/economie/2026/11/30/a-petit-landau-le-projet-d-hyper-data-center-avance-malgre-les-inquietudes-de-riverains-et-d-associations</link>
+			<guid>https://www.dna.fr/economie/2026/11/30/a-petit-landau-le-projet-d-hyper-data-center-avance-malgre-les-inquietudes-de-riverains-et-d-associations</guid>
+			<description>
+        <![CDATA[
+                   Alors que l’hyper data center projeté par Microsoft à Petit-Landau et Hombourg a obtenu plusieurs autorisations clés en 2026, des habitants et associations s’alarment, des deux côtés du Rhin, des impacts, notamment environnementaux, d’une telle installation. Un recours juridique est annoncé d’ici la mi-décembre.
+                ]]>
+      </description>
+			<category domain="https://www.dna.fr/economie">Économie</category>
+			<category domain="https://www.dna.fr/economie/industrie">Industrie</category>
+			<category domain="https://www.dna.fr/environnement">Environnement</category>
+			<category domain="https://www.dna.fr/environnement/pollution">Pollution</category>
+			<category domain="https://www.dna.fr/environnement/rechauffement-climatique">Réchauffement climatique</category>
+			<category domain="https://www.dna.fr/science-et-technologie">Science et Technologie</category>
+			<category domain="https://www.dna.fr/societe">Société</category>
+			<category domain="https://www.dna.fr/region/alsace">Alsace</category>
+			<category domain="https://www.dna.fr/region/haut-rhin">Haut-Rhin</category>
+			<category domain="https://www.dna.fr/edition-mulhouse-thann/petit-landau">Petit-Landau</category>
+			<category domain="https://www.dna.fr/edition-mulhouse-thann/tout-autour-de-mulhouse">Tout autour de Mulhouse</category>
+			<category domain="https://www.dna.fr/edition-mulhouse-thann">Édition Mulhouse - Thann</category>
+			<category domain="https://www.dna.fr/fil-info">Fil Info</category>
+			<pubDate>Mon, 30 Nov 2026 05:30:00 GMT</pubDate>
+		</item><item>
+                <title>Justice. Procès de Nicolas Sarkozy : le début de la fin et la peur de la prison</title>
+       			<link>https://www.dna.fr/faits-divers-justice/2026/11/30/proces-de-nicolas-sarkozy-le-debut-de-la-fin-et-la-peur-de-la-prison</link>
+			<guid>https://www.dna.fr/faits-divers-justice/2026/11/30/proces-de-nicolas-sarkozy-le-debut-de-la-fin-et-la-peur-de-la-prison</guid>
+			<description>
+        <![CDATA[
+                   La cour d’appel de Paris rend son arrêt ce lundi dans le procès du financement libyen présumé de la campagne qui a porté Nicolas Sarkozy à l’Élysée en 2007. Avec, à l’issue de ce délibéré crucial, une potentielle incarcération de longue durée.
+                ]]>
+      </description>
+			<category domain="https://www.dna.fr/faits-divers-justice">Faits divers - Justice</category>
+			<category domain="https://www.dna.fr/faits-divers-justice/crime-delit-et-contravention">Crime, délit et contravention</category>
+			<category domain="https://www.dna.fr/politique">Politique</category>
+			<category domain="https://www.dna.fr/politique/les-republicains">Les Républicains</category>
+			<category domain="https://www.dna.fr/france-monde">France - Monde</category>
+			<category domain="https://www.dna.fr/fil-info">Fil Info</category>
+			<pubDate>Mon, 30 Nov 2026 05:30:00 GMT</pubDate>
+		</item><item>
+                <title>Espagne. Législatives : la droite l'emporte et ouvre la porte du gouvernement à l'extrême droite</title>
+       			<link>https://www.dna.fr/politique/2026/11/29/legislatives-anticipees-les-bureaux-de-vote-ont-ouvert-droite-et-extreme-droite-aux-portes-du-pouvoir</link>
+			<guid>https://www.dna.fr/politique/2026/11/29/legislatives-anticipees-les-bureaux-de-vote-ont-ouvert-droite-et-extreme-droite-aux-portes-du-pouvoir</guid>
+			<description>
+        <![CDATA[
+                   Le PP d'Alberto Nuñez Feijoo arrive en tête et obtient la majorité absolue avec Vox, qui décroche 52 sièges. Pedro Sanchez évoque « une triste nuit ».
+                ]]>
+      </description>
+			<category domain="https://www.dna.fr/politique">Politique</category>
+			<category domain="https://www.dna.fr/france-monde">France - Monde</category>
+			<category domain="https://www.dna.fr/france-monde/espagne">Espagne</category>
+			<category domain="https://www.dna.fr/societe">Société</category>
+			<category domain="https://www.dna.fr/social">Social</category>
+			<category domain="https://www.dna.fr/fil-info">Fil Info</category>
+			<category domain="https://www.dna.fr/economie">Économie</category>
+			<pubDate>Sun, 29 Nov 2026 23:32:00 GMT</pubDate>
+		</item>
+	</channel>
+</rss>

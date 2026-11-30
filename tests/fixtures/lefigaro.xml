@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">
+    <channel>
+        <atom:link href="https://www.lefigaro.fr/rss/figaro_actualites.xml" rel="self" type="application/rss+xml"/>
+        <category>HP www</category>
+        <title>Le Figaro - Actualité en direct et informations en continu</title>
+        <description>A la Une : Retrouvez toute l&#039;actualité en France, à l&#039;international, l&#039;actualité économique et politique avec Le Figaro</description>
+        <link>http://www.lefigaro.fr</link>
+        <language>fr</language>
+        <copyright>Droits de reproduction et de diffusion réservés LeFigaro.fr</copyright>
+        <lastBuildDate>Mon, 30 Nov 2026 09:34:53 +0100</lastBuildDate>
+        <docs>https://www.lefigaro.fr/rss</docs>
+        <image>
+            <title>Le Figaro - Actualité en direct et informations en continu</title>
+            <url>https://static.lefigaro.fr/common/logos/logo-150x150.png</url>
+            <link>http://www.lefigaro.fr</link>
+            <description>A la Une : Retrouvez toute l&#039;actualité en France, à l&#039;international, l&#039;actualité économique et politique avec Le Figaro</description>
+        </image>
+
+                    <item>
+                <guid>https://www.lefigaro.fr/international/legislatives-en-espagne-trump-salvini-et-bardella-se-rejouissent-de-la-defaite-de-sanchez-macron-salue-son-engagement-europeen-20261129</guid>
+                <title>Législatives en Espagne : Trump, Salvini et Bardella se réjouissent de la défaite de Sánchez, Macron salue son «engagement européen»</title>
+                                <link>https://www.lefigaro.fr/international/legislatives-en-espagne-trump-salvini-et-bardella-se-rejouissent-de-la-defaite-de-sanchez-macron-salue-son-engagement-europeen-20261129</link>
+                                    <description>Scrutées de près à l’international, les élections espagnoles anticipées ont été remportées dimanche par la droite, qui obtient une majorité absolue avec le parti d’extrême droite Vox.</description>
+                                                    <category>International</category>
+                                <pubDate>Mon, 30 Nov 2026 09:30:13 +0100</pubDate>
+
+                                                            <media:content url="https://i.f1g.fr/media/cms/orig/2026/11/30/0d04b75a3cfce1661de7d0e2a9ee25d34a6863b882685260e0ab4942ad904bd8.JPG" width="2850" height="1603">
+                            <media:description type="plain">La droite conservatrice a remporté les législatives anticipées dimanche en Espagne, devançant le Parti socialiste de Pedro Sánchez.</media:description>
+                            <media:credit>Stephanie Lecocq / REUTERS</media:credit>
+                        </media:content>
+                                    
+                            </item><item>
+                <guid>https://www.lefigaro.fr/international/legislatives-en-espagne-conservateur-gestionnaire-avise-l-itineraire-d-alberto-nunez-feijoo-de-la-galice-a-madrid-20261129</guid>
+                <title>Législatives en Espagne : conservateur, gestionnaire avisé, l’itinéraire d’Alberto Núñez Feijóo de la Galice à Madrid</title>
+                                <link>https://www.lefigaro.fr/international/legislatives-en-espagne-conservateur-gestionnaire-avise-l-itineraire-d-alberto-nunez-feijoo-de-la-galice-a-madrid-20261129</link>
+                                    <description>PORTRAIT - Arrivé en tête du scrutin dimanche, le chef du Parti populaire a dû consentir à l’union avec le parti Vox pour convertir ses réussites en victoire.</description>
+                                                    <category>International</category>
+                                <pubDate>Mon, 30 Nov 2026 06:42:41 +0100</pubDate>
+
+                                                            <media:content url="https://i.f1g.fr/media/cms/2987x1680_crop/2026/11/29/6ac325502d4620ae698e5c04a2c96edef84a95da22c27e8c3493f5ad89c824b8.jpg" width="2987" height="1680">
+                            <media:description type="plain">Alberto Núñez Feijóo.</media:description>
+                            <media:credit>Juan Medina / REUTERS</media:credit>
+                        </media:content>
+                                    
+                            </item><item>
+                <guid>https://www.lefigaro.fr/international/espagne-santiago-abascal-le-nationaliste-qui-veut-amener-l-extreme-droite-au-pouvoir-20261129</guid>
+                <title>Espagne : Santiago Abascal, le nationaliste qui veut amener l’extrême droite au pouvoir</title>
+                                <link>https://www.lefigaro.fr/international/espagne-santiago-abascal-le-nationaliste-qui-veut-amener-l-extreme-droite-au-pouvoir-20261129</link>
+                                    <description>PORTRAIT - Doté d’un sens politique hors pair, le fondateur de Vox est parvenu à faire monter son parti en centrant son discours sur la question de l’immigration.</description>
+                                                    <category>International</category>
+                                <pubDate>Sun, 29 Nov 2026 22:38:59 +0100</pubDate>
+
+                                                            <media:content url="https://i.f1g.fr/media/cms/3000x2001_crop/2026/11/29/cf3efb38f12fa0ad0b8c427d96dc04cbce8f71370cde3047629446a9a9d1bd1b.jpg" width="3000" height="2001">
+                            <media:description type="plain">Santiago Abascal, dimanche.</media:description>
+                            <media:credit>Susana Vera / REUTERS</media:credit>
+                        </media:content>
+                                    
+                            </item>
+            </channel>
+</rss>
