@@ -1,4 +1,6 @@
 """Collecte : transforme un flux RSS en items pour le bronze."""
+import hashlib
+import json
 import re
 from datetime import UTC, datetime
 from urllib.parse import urlparse
@@ -6,6 +8,19 @@ from urllib.parse import urlparse
 import feedparser
 
 _BALISE_HTML = re.compile(r"<[^>]+>")
+
+# Bornage : ni images (media_*, links), ni texte intégral (content).
+CHAMPS_EXCLUS = ("media_", "content", "links", "image", "author")
+
+def identifiant(source: str, lien: str) -> str:
+    """Clé naturelle (source, lien) -> identifiant stable de 16 caractères."""
+    return hashlib.sha256(f"{source}|{lien}".encode()).hexdigest()[:16]
+
+
+def _payload(entry) -> dict:
+    """L'item tel que reçu, moins ce que le bornage interdit."""
+    brut = {k: v for k, v in entry.items() if not k.startswith(CHAMPS_EXCLUS)}
+    return json.loads(json.dumps(brut, default=str))
 
 
 def _date_utc(entry):
@@ -42,12 +57,13 @@ def parse_feed(contenu: bytes, source: str) -> list[dict]:
     for entry in feedparser.parse(contenu).entries:
         lien = entry.get("link", "")
         items.append({
+            "id": identifiant(source, lien),
             "source": source,
-            "guid": entry.get("id", lien),
-            "titre": _texte(entry.get("title")),
-            "extrait": _texte(entry.get("summary")),
             "lien": lien,
-            "date_publication": _date_utc(entry),
+            "titre": _texte(entry.get("title")),
+            "resume": _texte(entry.get("summary")),
+            "publie_le": _date_utc(entry),
             "rubrique": _rubrique(entry, lien),
+            "payload": _payload(entry),
         })
     return items
