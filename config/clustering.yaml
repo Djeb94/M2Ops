@@ -1,0 +1,15 @@
+# Paramètres du regroupement par thèmes (TD 5). Chaque run copie ce fichier dans runs.params.
+fenetre_heures: 24            # articles propres publiés dans les dernières 24 h
+
+embeddings:
+  modele: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+  dossier_modeles: /app/modeles   # modèle téléchargé à la construction de l'image
+
+hdbscan:
+  min_cluster_size: 3         # un thème = au moins 3 articles
+  min_samples: 2              # plus haut = plus d'articles classés en bruit
+  metric: euclidean           # sur vecteurs normalisés : même ordre que le cosinus
+
+nommage:
+  nb_mots_cles: 5             # mots les plus discriminants gardés par thème
+  nb_mots_nom: 3              # le nom du thème = les 3 premiers

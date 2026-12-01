@@ -1,0 +1,70 @@
+"""Regroupement, nommage, métriques et empreinte : sans base ni modèle."""
+
+import numpy as np
+
+from gazette.themes import (
+    BRUIT,
+    charger_config,
+    hash_entree,
+    metriques,
+    mots_vides,
+    nommer,
+    regrouper,
+)
+
+
+def blocs(rng):
+    """3 groupes serrés de 5 vecteurs + 2 points isolés, normalisés."""
+    centres = np.eye(8)[:3] * 10
+    points = [c + rng.normal(0, 0.05, 8) for c in centres for _ in range(5)]
+    points += [rng.normal(0, 1, 8) * 5 for _ in range(2)]
+    v = np.array(points)
+    return v / np.linalg.norm(v, axis=1, keepdims=True)
+
+
+def test_config_complete():
+    cfg = charger_config()
+    assert cfg["fenetre_heures"] == 24
+    assert {"min_cluster_size", "min_samples", "metric"} <= set(cfg["hdbscan"])
+
+
+def test_trois_groupes_trouves_sans_donner_leur_nombre():
+    etiquettes = regrouper(blocs(np.random.default_rng(0)), charger_config()["hdbscan"])
+    assert len(set(etiquettes[:15].tolist()) - {BRUIT}) == 3
+
+
+def test_trop_peu_d_articles_tout_en_bruit():
+    assert regrouper(np.ones((2, 4)), {"min_cluster_size": 3}).tolist() == [BRUIT, BRUIT]
+
+
+def test_metriques():
+    v = blocs(np.random.default_rng(0))
+    etiquettes = np.array([0] * 5 + [1] * 5 + [2] * 5 + [BRUIT] * 2)
+    m = metriques(v, etiquettes)
+    assert (m["nb_themes"], m["taille_mediane"], m["part_bruit"]) == (3, 5.0, round(2 / 17, 3))
+    assert m["silhouette"] > 0.9
+
+
+def test_silhouette_indefinie_avec_un_seul_groupe():
+    assert metriques(np.eye(3), np.array([0, 0, BRUIT]))["silhouette"] is None
+
+
+def test_nommer_mots_discriminants_sans_mots_vides():
+    textes = ["Législatives en Espagne : la droite gagne", "Espagne : Vox et la droite",
+              "Rima Hassan condamnée", "Rima Hassan : apologie du terrorisme", "Un fait divers"]
+    noms = nommer(textes, np.array([0, 0, 1, 1, BRUIT]), mots_vides(), 3)
+    assert set(noms) == {0, 1}
+    # « droite » et « espagne » : 2 occurrences chacun, même poids, ordre indifférent.
+    assert set(noms[0][:2]) == {"droite", "espagne"} and {"rima", "hassan"} <= set(noms[1])
+
+
+def test_mots_vides_sans_les_commentaires():
+    vides = mots_vides()
+    assert "selon" in vides and "nommage" not in vides
+
+
+def test_hash_independant_de_l_ordre_sensible_au_texte():
+    a = {"id": "1", "titre": "A", "resume": ""}
+    b = {"id": "2", "titre": "B", "resume": ""}
+    assert hash_entree([a, b]) == hash_entree([b, a])
+    assert hash_entree([a, b]) != hash_entree([a, {**b, "titre": "B modifié"}])

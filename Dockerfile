@@ -8,12 +8,20 @@
     FROM python:3.12-slim AS runtime
     WORKDIR /app
     COPY --from=build /install /usr/local
+    # Modèle d'embeddings téléchargé à la construction (avant le code : pas re-téléchargé
+    # à chaque modification), puis plus aucun accès réseau à l'exécution (HF_HUB_OFFLINE).
+    COPY config/ ./config/
+    RUN python -c "import yaml; from fastembed import TextEmbedding; \
+    c = yaml.safe_load(open('config/clustering.yaml'))['embeddings']; \
+    TextEmbedding(model_name=c['modele'], cache_dir=c['dossier_modeles'])"
+    ENV HF_HUB_OFFLINE=1
     COPY src/ ./src/
     COPY sources.csv ./
     COPY migrations/ ./migrations/
     ENV PYTHONPATH=/app/src \
         PYTHONUNBUFFERED=1
-    RUN useradd --create-home gazette && mkdir -p /app/articles_bruts && chown gazette /app/articles_bruts
+    RUN useradd --create-home gazette && mkdir -p /app/articles_bruts && chown gazette /app/articles_bruts \
+        && chown -R gazette /app/modeles
     USER gazette
     CMD ["python", "-m", "gazette.flow"]
 

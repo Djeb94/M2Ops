@@ -33,3 +33,15 @@ Dépôt : https://github.com/Djeb94/M2Ops.git
   dans `.env` (ignoré par git), variable `DISCORD_WEBHOOK_URL`. Sans URL : `WARNING`, pas d'échec.
 - **Écarté** : e-mail (serveur SMTP et identifiants à gérer) ; faire échouer le flow sur une
   anomalie (mélangerait panne du pipeline et qualité des données).
+
+## 01/12/2026 : thèmes du jour (TD 5)
+
+- **Embeddings** : `paraphrase-multilingual-MiniLM-L12-v2` via `fastembed` (ONNX, CPU),
+  téléchargé à la construction de l'image. **Écartés** : API d'embeddings (clé, coût) ;
+  sentence-transformers + PyTorch (image beaucoup plus lourde).
+- **Regroupement** : HDBSCAN (nombre de thèmes trouvé seul, bruit accepté). **Écartés** :
+  k-means (k à fixer chaque jour, pas de bruit) ; BERTopic (chaîne complète, moins explicable).
+- **Nommage** : TF-IDF par groupe, mots vides français. **Écarté** : LLM (coût, non requis).
+- **Traçage** : table `runs` en Postgres (migration 003, accord de Léon le 01/12).
+  **Écarté** : MLflow (un service de plus à faire tourner).
+- **Paramètres** : `config/clustering.yaml` (YAML imposé par le TD ; `pyyaml` déjà présent).
