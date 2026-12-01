@@ -128,8 +128,10 @@ def resume_markdown(run_id: str, m: dict, lignes: list[tuple[int, str, list[str]
     """Artefact Prefect « themes-du-jour » : verdict, métriques du run, puis thèmes."""
     tete = (f"Run `{run_id}` (version `{m.get('version')}`) : verdict **{m.get('verdict')}**"
             + (f" ({' ; '.join(m['raisons'])})" if m.get("raisons") else "") + "\n\n"
-            f"{m['nb_themes']} thèmes, taille médiane {m['taille_mediane']},"
-            f" hors thèmes {m['part_hors_themes']:.0%}, bruit {m['part_bruit']:.0%},"
+            f"{m.get('nb_articles')} articles, {m.get('groupes_trouves')} groupes trouvés ;"
+            f" {m['nb_themes']} thèmes, taille médiane {m['taille_mediane']},"
+            f" hors thèmes {m['part_hors_themes']:.0%} (dont faits divers"
+            f" {m.get('part_faits_divers', 0):.0%}), bruit {m['part_bruit']:.0%},"
             f" plus gros thème {m['part_plus_gros_theme']:.0%}, silhouette {m['silhouette']}\n\n"
             "| taille | nom | mots-clés |\n|---|---|---|")
     return "\n".join([tete, *(f"| {t} | {n} | {', '.join(mc)} |" for t, n, mc in lignes)])

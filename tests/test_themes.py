@@ -106,9 +106,12 @@ def test_resume_markdown_pour_l_artefact():
 
     m = {"nb_themes": 1, "taille_mediane": 3.0, "part_hors_themes": 0.25, "part_bruit": 0.1,
          "part_plus_gros_theme": 0.2, "silhouette": None, "version": "v1", "verdict": "recale",
-         "raisons": ["nb_themes 1 < 5"]}
+         "raisons": ["nb_themes 1 < 5"], "nb_articles": 12, "groupes_trouves": 4,
+         "part_faits_divers": 0.08}
     texte = resume_markdown("abc", m, [(3, "espagne · droite", ["espagne", "droite"])])
-    assert "verdict **recale** (nb_themes 1 < 5)" in texte and "hors thèmes 25%" in texte
+    assert "verdict **recale** (nb_themes 1 < 5)" in texte
+    assert "12 articles, 4 groupes trouvés ; 1 thèmes" in texte
+    assert "hors thèmes 25% (dont faits divers 8%)" in texte
     assert texte.endswith("| 3 | espagne · droite | espagne, droite |")
 
 
