@@ -66,10 +66,17 @@ def nettoyer_brut() -> dict:
         items = nettoyage.lire(nettoyage.chemins_a_traiter(RACINE, nettoyage.ids_traites(conn)))
         propres, rejets = nettoyage.trier(items, actives, nettoyage.gardes_recents(conn))
         nettoyage.enregistrer(conn, propres, rejets, str(flow_run.id))
+        compte = rapport.compte_en_base(conn)  # 24 h glissantes, ce passage compris
     par_regle = Counter(regle for _, regle in rejets)
-    logger.info(
-        "nettoyage lus=%d propres=%d rejets=%d %s", len(items), len(propres), len(rejets),
-        " ".join(f"{r}={n}" for r, n in sorted(par_regle.items())),
+    resume = f"lus={len(items)} propres={len(propres)} rejets={len(rejets)} " + " ".join(
+        f"{r}={n}" for r, n in sorted(par_regle.items()))
+    logger.info("nettoyage %s", resume.strip())
+    # Même clé à chaque passage : Prefect garde l'historique des versions (onglet Artifacts).
+    create_markdown_artifact(
+        key="rapport-qualite",
+        markdown=f"**Ce passage** : {resume.strip()}\n\n**Dernières 24 h**\n\n"
+                 + tableau_markdown(compte),
+        description="Rapport qualité : gardés / rejetés par règle, 24 h glissantes",
     )
     return {"lus": len(items), "propres": len(propres), **par_regle}
 
@@ -80,10 +87,8 @@ def rapport_quotidien() -> str:
     with etat.connexion() as conn:
         compte = rapport.compte_en_base(conn)
     texte = tableau(compte)
+    # L'artefact rapport-qualite est mis à jour à chaque nettoyage ; ici, la photo de 7 h.
     get_run_logger().info("rapport des dernières 24 h\n%s", texte)
-    # Même clé chaque jour : Prefect garde l'historique des versions (onglet Artifacts).
-    create_markdown_artifact(key="rapport-qualite", markdown=tableau_markdown(compte),
-                             description="Rapport qualité : gardés / rejetés par règle, 24 h")
     return texte
 
 
