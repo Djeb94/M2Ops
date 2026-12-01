@@ -58,3 +58,4 @@ Le même sujet traité par plusieurs journaux (les élections en Espagne,
 | Date | Règle | Changement | Pourquoi |
 |---|---|---|---|
 | 30/11/2026 | R02_video | désactivée (`regles.toml` : `false`) | mesure sur 680 items : 4 rejets, tous ladepeche, tous de vraies informations (rugby, fait divers) ; `normaliser` retire déjà le préfixe `VIDÉO.` du titre |
+| 01/12/2026 | R02_video | désactivation maintenue | sur 1 329 items, R02 aurait aussi écarté 1 item lemonde (format vidéo probable) ; 4 vraies infos perdues sur 680 |
