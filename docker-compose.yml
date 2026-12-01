@@ -15,6 +15,8 @@ services:
   prefect:
     image: prefecthq/prefect:3.9.5-python3.12
     command: prefect server start --host 0.0.0.0
+    volumes:
+      - prefect:/root/.prefect   # runs, journaux et artefacts survivent au conteneur
     ports:
       - "4200:4200"
     healthcheck:
@@ -42,3 +44,4 @@ services:
 volumes:
   pgdata:
   bruts:
+  prefect:

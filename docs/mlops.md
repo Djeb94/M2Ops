@@ -45,6 +45,7 @@ quotidien puis le flow Prefect `themes` (`flow.regrouper_themes`).
 | Quels paramètres ? | `runs.params` (copie de `config/clustering.yaml`) |
 | Quelles métriques ? | `runs.metriques` : `nb_themes`, `taille_mediane`, `part_bruit`, `silhouette` (cosinus, hors bruit ; `null` si moins de 2 thèmes), `vecteurs_calcules` (hors cache) |
 | Quels résultats (artefacts) ? | `themes` (nom, mots-clés, taille) et `articles_themes` (un article → un thème, `numero` NULL = bruit), liés par `run_id` |
+| Vue rapide dans Prefect | onglet **Artifacts**, clé `themes-du-jour` : métriques + thèmes de chaque run (une version par run, historique conservé) |
 
 Les thèmes actuellement retenus sont ceux du dernier run `ok` :
 

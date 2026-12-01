@@ -68,3 +68,11 @@ def test_hash_independant_de_l_ordre_sensible_au_texte():
     b = {"id": "2", "titre": "B", "resume": ""}
     assert hash_entree([a, b]) == hash_entree([b, a])
     assert hash_entree([a, b]) != hash_entree([a, {**b, "titre": "B modifié"}])
+
+
+def test_resume_markdown_pour_l_artefact():
+    from gazette.themes import resume_markdown
+
+    m = {"nb_themes": 1, "taille_mediane": 3.0, "part_bruit": 0.25, "silhouette": None}
+    texte = resume_markdown("abc", m, [(3, "espagne · droite", ["espagne", "droite"])])
+    assert "bruit 25%" in texte and texte.endswith("| 3 | espagne · droite | espagne, droite |")

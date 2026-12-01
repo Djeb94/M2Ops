@@ -5,13 +5,14 @@ from collections import Counter
 from datetime import UTC, datetime
 
 from prefect import flow, get_run_logger, task
+from prefect.artifacts import create_markdown_artifact
 from prefect.runtime import flow_run
 
 from gazette import alerte, controles, embeddings, etat, nettoyage, rapport, themes
 from gazette.bronze import Telechargement, fetch_feed
 from gazette.brut import RACINE, ecrire_items
 from gazette.collecte import parse_feed
-from gazette.comptage import tableau
+from gazette.comptage import tableau, tableau_markdown
 from gazette.regles import regles_actives
 from gazette.sources import charger_sources
 
@@ -77,8 +78,12 @@ def nettoyer_brut() -> dict:
 def rapport_quotidien() -> str:
     """Gardés et rejetés en base sur 24 h, par source et par règle, dans le journal Prefect."""
     with etat.connexion() as conn:
-        texte = tableau(rapport.compte_en_base(conn))
+        compte = rapport.compte_en_base(conn)
+    texte = tableau(compte)
     get_run_logger().info("rapport des dernières 24 h\n%s", texte)
+    # Même clé chaque jour : Prefect garde l'historique des versions (onglet Artifacts).
+    create_markdown_artifact(key="rapport-qualite", markdown=tableau_markdown(compte),
+                             description="Rapport qualité : gardés / rejetés par règle, 24 h")
     return texte
 
 
@@ -104,6 +109,10 @@ def regrouper_themes() -> dict:
     encodeur = embeddings.Encodeur(cfg["embeddings"]["modele"], cfg["embeddings"]["dossier_modeles"])
     with etat.connexion() as conn:
         m = themes.produire_themes(conn, str(flow_run.id), datetime.now(UTC), cfg, encodeur)
+        lignes = themes.themes_du_run(conn, str(flow_run.id))
+    create_markdown_artifact(key="themes-du-jour",
+                             markdown=themes.resume_markdown(str(flow_run.id), m, lignes),
+                             description="Thèmes des dernières 24 h et métriques du run")
     get_run_logger().info("themes run_id=%s %s", flow_run.id, json.dumps(m))
     return m
 

@@ -62,6 +62,10 @@ heures. Un contrôle en échec écrit un `ERROR` dans Prefect et envoie une aler
 | Aucune date dans le futur | 0 | 0 | 0 |
 | Taux de rejet d'une source | ≤ 80 % | 4 % au plus (humanite), R01-R03 seules | 18 % au plus (leprogres, dont 13 copies EBRA en D01) |
 
+**Rapport quotidien** : produit au passage de 7 h (flow `rapport-quotidien`), archivé comme
+artefact Prefect `rapport-qualite` (onglet Artifacts, une version par jour) ; à la demande :
+`docker compose exec app python -m gazette.rapport`.
+
 ## 5. Journal des ajustements
 
 | Date | Règle | Changement | Pourquoi |

@@ -77,7 +77,22 @@ def nommer(textes: list[str], etiquettes: np.ndarray, vides: list[str],
             for k, g in enumerate(groupes)}
 
 
+def resume_markdown(run_id: str, m: dict, lignes: list[tuple[int, str, list[str]]]) -> str:
+    """Artefact Prefect « themes-du-jour » : métriques du run puis thèmes (taille, nom, mots)."""
+    tete = (f"Run `{run_id}` : {m['nb_themes']} thèmes, taille médiane {m['taille_mediane']},"
+            f" bruit {m['part_bruit']:.0%}, silhouette {m['silhouette']}\n\n"
+            "| taille | nom | mots-clés |\n|---|---|---|")
+    return "\n".join([tete, *(f"| {t} | {n} | {', '.join(mc)} |" for t, n, mc in lignes)])
+
+
 # --- Base de données et orchestration d'un run ---
+
+def themes_du_run(conn, run_id: str) -> list[tuple[int, str, list[str]]]:
+    return conn.execute(
+        "SELECT taille, nom, mots_cles FROM themes WHERE run_id = %s ORDER BY taille DESC, numero",
+        (run_id,),
+    ).fetchall()
+
 
 def articles_fenetre(conn, debut: datetime, fin: datetime) -> list[dict]:
     curseur = conn.execute(

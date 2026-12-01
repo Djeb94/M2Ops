@@ -54,5 +54,16 @@ def tableau(compte: Counter) -> str:
     return "\n".join(lignes)
 
 
+def tableau_markdown(compte: Counter) -> str:
+    """Le même tableau en markdown, pour l'artefact Prefect « rapport-qualite »."""
+    colonnes = [GARDE, *(nom for nom, _ in REGLES), *DOUBLONS]
+    lignes = ["| source | " + " | ".join(colonnes) + " | rejet |",
+              "|---" * (len(colonnes) + 2) + "|"]
+    for source, c in par_source(compte).items():
+        lignes.append(f"| {source} | " + " | ".join(str(c[col]) for col in colonnes)
+                      + f" | {taux_rejet(c):.0%} |")
+    return "\n".join(lignes)
+
+
 if __name__ == "__main__":
     print(tableau(compter(lire_bruts(), regles_actives())))
