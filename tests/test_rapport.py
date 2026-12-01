@@ -24,3 +24,13 @@ def test_passage_de_7h_heure_de_paris():
     assert est_passage_de_7h(datetime(2026, 12, 1, 6, 0, tzinfo=UTC))
     assert not est_passage_de_7h(datetime(2026, 12, 1, 7, 0, tzinfo=UTC))
     assert not est_passage_de_7h(datetime(2026, 12, 1, 6, 30, tzinfo=UTC))
+
+
+def test_tableau_markdown_pour_l_artefact():
+    from gazette.comptage import tableau_markdown
+
+    tableau, legende = tableau_markdown(COMPTE).split("\n\n")
+    lignes = tableau.splitlines()
+    assert lignes[0].startswith("| source | gardés | R01 | R02 |")
+    assert lignes[-1].startswith("| TOTAL | 71 | 3 |") and lignes[-1].endswith(" | 13% |")
+    assert "**R01** gabarit" in legende and "**D02** doublon approx" in legende

@@ -15,6 +15,8 @@ services:
   prefect:
     image: prefecthq/prefect:3.9.5-python3.12
     command: prefect server start --host 0.0.0.0
+    volumes:
+      - prefect:/root/.prefect   # runs, journaux et artefacts survivent au conteneur
     ports:
       - "4200:4200"
     healthcheck:
@@ -26,8 +28,11 @@ services:
     build:
       context: .
       target: runtime
-    # Migrations d'abord (relançables sans risque), puis la planification.
-    command: ["sh", "-c", "python -m gazette.migrer && python -m gazette.planif"]
+      args:
+        GIT_SHA: ${GIT_SHA:-locale}   # GIT_SHA=$(git rev-parse --short HEAD) docker compose up -d --build
+    # Migrations, puis enregistrement/évaluation/promotion de la config de l'image (registre),
+    # puis la planification.
+    command: ["sh", "-c", "python -m gazette.migrer && python -m gazette.registre deployer && python -m gazette.planif"]
     restart: unless-stopped
     environment:
       PREFECT_API_URL: http://prefect:4200/api
@@ -42,3 +47,4 @@ services:
 volumes:
   pgdata:
   bruts:
+  prefect:

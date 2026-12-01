@@ -1,15 +1,18 @@
 """Regroupement, nommage, métriques et empreinte : sans base ni modèle."""
 
 import numpy as np
+import pytest
 
 from gazette.themes import (
     BRUIT,
+    FAITS_DIVERS,
     charger_config,
     hash_entree,
     metriques,
     mots_vides,
     nommer,
     regrouper,
+    selectionner,
 )
 
 
@@ -25,16 +28,44 @@ def blocs(rng):
 def test_config_complete():
     cfg = charger_config()
     assert cfg["fenetre_heures"] == 24
-    assert {"min_cluster_size", "min_samples", "metric"} <= set(cfg["hdbscan"])
+    r = cfg["regroupement"]
+    assert r["methode"] == "hdbscan" and cfg["selection"]["nb_themes"] == 10
+    assert {"min_cluster_size", "min_samples", "metric"} <= set(r["hdbscan"])
 
 
-def test_trois_groupes_trouves_sans_donner_leur_nombre():
-    etiquettes = regrouper(blocs(np.random.default_rng(0)), charger_config()["hdbscan"])
+def _cfg(methode: str, **params) -> dict:
+    return {"methode": methode, methode: params}
+
+
+def test_kmeans_nombre_de_themes_fixe_sans_bruit_et_reproductible():
+    v = blocs(np.random.default_rng(0))
+    cfg = _cfg("kmeans", n_clusters=3, n_init=10, random_state=0)
+    etiquettes = regrouper(v, cfg)
+    assert len(set(etiquettes.tolist())) == 3 and BRUIT not in etiquettes
+    assert [len(set(etiquettes[i:i + 5].tolist())) for i in (0, 5, 10)] == [1, 1, 1]
+    assert regrouper(v, cfg).tolist() == etiquettes.tolist()
+
+
+def test_kmeans_moins_d_articles_que_de_themes():
+    cfg = _cfg("kmeans", n_clusters=10, n_init=1, random_state=0)
+    assert len(regrouper(np.eye(4), cfg)) == 4
+    assert len(regrouper(np.empty((0, 4)), cfg)) == 0
+
+
+def test_hdbscan_trois_groupes_trouves_sans_donner_leur_nombre():
+    hd = charger_config()["regroupement"]["hdbscan"]
+    etiquettes = regrouper(blocs(np.random.default_rng(0)), _cfg("hdbscan", **hd))
     assert len(set(etiquettes[:15].tolist()) - {BRUIT}) == 3
 
 
-def test_trop_peu_d_articles_tout_en_bruit():
-    assert regrouper(np.ones((2, 4)), {"min_cluster_size": 3}).tolist() == [BRUIT, BRUIT]
+def test_hdbscan_trop_peu_d_articles_tout_en_bruit():
+    cfg = _cfg("hdbscan", min_cluster_size=3)
+    assert regrouper(np.ones((2, 4)), cfg).tolist() == [BRUIT, BRUIT]
+
+
+def test_methode_inconnue():
+    with pytest.raises(ValueError):
+        regrouper(np.eye(3), {"methode": "dbscan", "dbscan": {}})
 
 
 def test_metriques():
@@ -68,3 +99,60 @@ def test_hash_independant_de_l_ordre_sensible_au_texte():
     b = {"id": "2", "titre": "B", "resume": ""}
     assert hash_entree([a, b]) == hash_entree([b, a])
     assert hash_entree([a, b]) != hash_entree([a, {**b, "titre": "B modifié"}])
+
+
+def test_resume_markdown_pour_l_artefact():
+    from gazette.themes import resume_markdown
+
+    m = {"nb_themes": 1, "taille_mediane": 3.0, "part_hors_themes": 0.25, "part_bruit": 0.1,
+         "part_plus_gros_theme": 0.2, "silhouette": None, "version": "v1", "verdict": "recale",
+         "raisons": ["nb_themes 1 < 5"]}
+    texte = resume_markdown("abc", m, [(3, "espagne · droite", ["espagne", "droite"])])
+    assert "verdict **recale** (nb_themes 1 < 5)" in texte and "hors thèmes 25%" in texte
+    assert texte.endswith("| 3 | espagne · droite | espagne, droite |")
+
+
+SEL = {"nb_themes": 2, "faits_divers": {"rubrique_article": "faits[- ]divers",
+                                         "rubrique_groupe": "faits[- ]divers|justice",
+                                         "part_groupe": 0.5}}
+
+
+def test_selection_garde_les_plus_gros_groupes_numerotes_par_taille():
+    groupes = np.array([7] * 2 + [3] * 4 + [5] * 3 + [BRUIT])
+    sortie = selectionner(groupes, [""] * 10, SEL)
+    # 3 (4 articles) -> 1, 5 (3 articles) -> 2, 7 (2 articles) -> autres sujets
+    assert sortie.tolist() == [BRUIT] * 2 + [1] * 4 + [2] * 3 + [BRUIT]
+
+
+def test_faits_divers_mis_a_part_par_article_et_par_groupe():
+    groupes = np.array([0, 0, 0, 1, 1, 1, BRUIT])
+    rubriques = ["justice", "faits-divers", "societe",  # groupe 0 : 2/3 -> faits divers
+                 "justice", "politique", "politique",  # groupe 1 : 1/3 -> thème gardé
+                 "faits divers - justice"]              # article seul -> faits divers
+    sortie = selectionner(groupes, rubriques, SEL)
+    assert sortie.tolist() == [FAITS_DIVERS] * 3 + [1] * 3 + [FAITS_DIVERS]
+
+
+def test_nommer_ecarte_les_mots_rares():
+    textes = ["Noël : le marché ouvre", "Marché de Noël à Lyon", "Noël et les pandas",
+              "Grève des trains", "Grève à la SNCF"]
+    noms = nommer(textes, np.array([0, 0, 0, 1, 1]), mots_vides(), 2)
+    assert noms[0][0] == "noël" and "pandas" not in noms[0] and noms[1][0] == "grève"
+
+
+def test_calculer_metriques_completes():
+    from gazette.themes import calculer
+
+    cfg = charger_config()
+    cfg["regroupement"]["hdbscan"]["min_cluster_size"] = 3
+    v = blocs(np.random.default_rng(0))  # 3 groupes de 5 + 2 isolés
+    articles = [{"id": str(i), "titre": f"titre {i}", "resume": "", "rubrique": ""}
+                for i in range(len(v))]
+    etiquettes, mots, m = calculer(articles, v, cfg)
+    n = len(v)
+    assert m["nb_themes"] == 3 and m["groupes_trouves"] == 3
+    plus_gros = max(int((etiquettes == g).sum()) for g in (1, 2, 3))
+    assert m["part_plus_gros_theme"] == round(plus_gros / n, 3)
+    # Pas de faits divers ici : hors thèmes = bruit HDBSCAN.
+    assert m["part_bruit"] == m["part_hors_themes"] == round(int((etiquettes == -1).sum()) / n, 3)
+    assert m["part_faits_divers"] == 0.0 and set(mots) == {1, 2, 3}

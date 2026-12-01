@@ -5,10 +5,24 @@ embeddings:
   modele: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
   dossier_modeles: /app/modeles   # modèle téléchargé à la construction de l'image
 
-hdbscan:
-  min_cluster_size: 3         # un thème = au moins 3 articles
-  min_samples: 2              # plus haut = plus d'articles classés en bruit
-  metric: euclidean           # sur vecteurs normalisés : même ordre que le cosinus
+regroupement:
+  methode: hdbscan            # hdbscan : trouve les vrais sujets, le reste en bruit
+                              # kmeans : 10 groupes imposés (essayé le 01/12 : fourre-tout)
+  hdbscan:
+    min_cluster_size: 5       # un sujet = au moins 5 articles
+    min_samples: 2            # plus haut = plus d'articles classés en bruit
+    metric: euclidean         # sur vecteurs normalisés : même ordre que le cosinus
+  kmeans:
+    n_clusters: 10
+    n_init: 10
+    random_state: 0           # graine fixe : même entrée -> mêmes thèmes
+
+selection:
+  nb_themes: 10               # thèmes du jour = les 10 plus gros groupes ; le reste = autres sujets
+  faits_divers:               # mis à part (thème 0), hors thèmes du jour
+    rubrique_article: "faits[- ]divers"         # l'article est écarté si sa rubrique le dit
+    rubrique_groupe: "faits[- ]divers|justice"  # un groupe est écarté si la majorité…
+    part_groupe: 0.5                            # … de ses articles a une de ces rubriques
 
 nommage:
   nb_mots_cles: 5             # mots les plus discriminants gardés par thème

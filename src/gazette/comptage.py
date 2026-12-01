@@ -54,5 +54,19 @@ def tableau(compte: Counter) -> str:
     return "\n".join(lignes)
 
 
+def tableau_markdown(compte: Counter) -> str:
+    """Le même tableau en markdown, pour l'artefact Prefect « rapport-qualite »."""
+    regles = [*(nom for nom, _ in REGLES), *DOUBLONS]
+    # En-têtes courts (R01…) : le tableau tient dans la zone centrale de l'interface Prefect.
+    lignes = ["| source | gardés | " + " | ".join(r.split("_")[0] for r in regles) + " | rejet |",
+              "|---|" + "---:|" * (len(regles) + 2)]
+    for source, c in par_source(compte).items():
+        lignes.append(f"| {source} | {c[GARDE]} | " + " | ".join(str(c[r]) for r in regles)
+                      + f" | {taux_rejet(c):.0%} |")
+    legende = " · ".join(f"**{r.split('_')[0]}** {r.split('_', 1)[1].replace('_', ' ')}"
+                         for r in regles)
+    return "\n".join(lignes) + "\n\n" + legende
+
+
 if __name__ == "__main__":
     print(tableau(compter(lire_bruts(), regles_actives())))

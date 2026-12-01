@@ -5,13 +5,24 @@ from collections import Counter
 from datetime import UTC, datetime
 
 from prefect import flow, get_run_logger, task
+from prefect.artifacts import create_markdown_artifact
 from prefect.runtime import flow_run
 
-from gazette import alerte, controles, embeddings, etat, nettoyage, rapport, themes
+from gazette import (
+    alerte,
+    controles,
+    embeddings,
+    etat,
+    evaluation,
+    nettoyage,
+    rapport,
+    registre,
+    themes,
+)
 from gazette.bronze import Telechargement, fetch_feed
 from gazette.brut import RACINE, ecrire_items
 from gazette.collecte import parse_feed
-from gazette.comptage import tableau
+from gazette.comptage import tableau, tableau_markdown
 from gazette.regles import regles_actives
 from gazette.sources import charger_sources
 
@@ -65,10 +76,17 @@ def nettoyer_brut() -> dict:
         items = nettoyage.lire(nettoyage.chemins_a_traiter(RACINE, nettoyage.ids_traites(conn)))
         propres, rejets = nettoyage.trier(items, actives, nettoyage.gardes_recents(conn))
         nettoyage.enregistrer(conn, propres, rejets, str(flow_run.id))
+        compte = rapport.compte_en_base(conn)  # 24 h glissantes, ce passage compris
     par_regle = Counter(regle for _, regle in rejets)
-    logger.info(
-        "nettoyage lus=%d propres=%d rejets=%d %s", len(items), len(propres), len(rejets),
-        " ".join(f"{r}={n}" for r, n in sorted(par_regle.items())),
+    resume = f"lus={len(items)} propres={len(propres)} rejets={len(rejets)} " + " ".join(
+        f"{r}={n}" for r, n in sorted(par_regle.items()))
+    logger.info("nettoyage %s", resume.strip())
+    # Même clé à chaque passage : Prefect garde l'historique des versions (onglet Artifacts).
+    create_markdown_artifact(
+        key="rapport-qualite",
+        markdown=f"**Ce passage** : {resume.strip()}\n\n**Dernières 24 h**\n\n"
+                 + tableau_markdown(compte),
+        description="Rapport qualité : gardés / rejetés par règle, 24 h glissantes",
     )
     return {"lus": len(items), "propres": len(propres), **par_regle}
 
@@ -77,7 +95,9 @@ def nettoyer_brut() -> dict:
 def rapport_quotidien() -> str:
     """Gardés et rejetés en base sur 24 h, par source et par règle, dans le journal Prefect."""
     with etat.connexion() as conn:
-        texte = tableau(rapport.compte_en_base(conn))
+        compte = rapport.compte_en_base(conn)
+    texte = tableau(compte)
+    # L'artefact rapport-qualite est mis à jour à chaque nettoyage ; ici, la photo de 7 h.
     get_run_logger().info("rapport des dernières 24 h\n%s", texte)
     return texte
 
@@ -99,12 +119,29 @@ def controler() -> list[str]:
 
 @flow(name="themes")
 def regrouper_themes() -> dict:
-    """Thèmes des dernières 24 h ; le run (données, paramètres, métriques) est tracé dans runs."""
-    cfg = themes.charger_config()
-    encodeur = embeddings.Encodeur(cfg["embeddings"]["modele"], cfg["embeddings"]["dossier_modeles"])
+    """Thèmes des dernières 24 h avec la version en service (registre), puis évaluation.
+
+    Verdict sur le run : recale (thèmes en base inchangés), revue (dérive) ou ok.
+    """
+    logger = get_run_logger()
+    seuils = evaluation.charger_seuils()
     with etat.connexion() as conn:
-        m = themes.produire_themes(conn, str(flow_run.id), datetime.now(UTC), cfg, encodeur)
-    get_run_logger().info("themes run_id=%s %s", flow_run.id, json.dumps(m))
+        version, cfg = registre.en_service(conn)  # plus de paramètres lus dans le fichier
+        encodeur = embeddings.Encodeur(cfg["embeddings"]["modele"],
+                                       cfg["embeddings"]["dossier_modeles"])
+        m = themes.produire_themes(conn, str(flow_run.id), datetime.now(UTC), cfg, encodeur,
+                                   seuils, version=version)
+        lignes = themes.themes_du_run(conn, str(flow_run.id))
+    m["version"] = version
+    create_markdown_artifact(key="themes-du-jour",
+                             markdown=themes.resume_markdown(str(flow_run.id), m, lignes),
+                             description="Thèmes des dernières 24 h, verdict et métriques du run")
+    logger.info("themes run_id=%s %s", flow_run.id, json.dumps(m, ensure_ascii=False))
+    if m["verdict"] != evaluation.OK:
+        texte = f"thèmes {m['verdict']} (run {flow_run.id}) : {' ; '.join(m['raisons'])}"
+        (logger.error if m["verdict"] == evaluation.RECALE else logger.warning)(texte)
+        if not alerte.envoyer([texte]):
+            logger.warning("alerte Discord non envoyée : DISCORD_WEBHOOK_URL absent")
     return m
 
 

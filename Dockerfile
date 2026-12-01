@@ -17,6 +17,9 @@
     ENV HF_HUB_OFFLINE=1
     COPY src/ ./src/
     COPY sources.csv ./
+    # Commit de l'image : tracé par le registre (par_qui) quand l'app promeut sa config.
+    ARG GIT_SHA=locale
+    ENV GIT_SHA=$GIT_SHA
     COPY migrations/ ./migrations/
     ENV PYTHONPATH=/app/src \
         PYTHONUNBUFFERED=1
