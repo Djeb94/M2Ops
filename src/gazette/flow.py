@@ -1,14 +1,16 @@
 """Flows Prefect : collecte des sources actives -> articles_bruts/, puis nettoyage -> base."""
 import time
 from collections import Counter
+from datetime import UTC, datetime
 
 from prefect import flow, get_run_logger, task
 from prefect.runtime import flow_run
 
-from gazette import etat, nettoyage
+from gazette import alerte, controles, etat, nettoyage, rapport
 from gazette.bronze import Telechargement, fetch_feed
 from gazette.brut import RACINE, ecrire_items
 from gazette.collecte import parse_feed
+from gazette.comptage import tableau
 from gazette.regles import regles_actives
 from gazette.sources import charger_sources
 
@@ -70,6 +72,30 @@ def nettoyer_brut() -> dict:
     return {"lus": len(items), "propres": len(propres), **par_regle}
 
 
+@flow(name="rapport-quotidien")
+def rapport_quotidien() -> str:
+    """Gardés et rejetés en base sur 24 h, par source et par règle, dans le journal Prefect."""
+    with etat.connexion() as conn:
+        texte = tableau(rapport.compte_en_base(conn))
+    get_run_logger().info("rapport des dernières 24 h\n%s", texte)
+    return texte
+
+
+@flow(name="controles")
+def controler() -> list[str]:
+    """Contrôles de qualite.md §4 ; une anomalie = ERROR + alerte Discord, pas un échec du flow."""
+    logger = get_run_logger()
+    with etat.connexion() as conn:
+        trouvees = controles.anomalies(controles.mesurer(conn), rapport.compte_en_base(conn))
+    for a in trouvees:
+        logger.error("contrôle en échec : %s", a)
+    if trouvees and not alerte.envoyer(trouvees):
+        logger.warning("alerte Discord non envoyée : DISCORD_WEBHOOK_URL absent")
+    if not trouvees:
+        logger.info("contrôles OK")
+    return trouvees
+
+
 @flow(name="collecte-toutes-sources")
 def collecte_toutes() -> dict[str, dict]:
     """Sources actives et éveillées. Une source en échec n'empêche pas les autres."""
@@ -93,6 +119,9 @@ def collecte_toutes() -> dict[str, dict]:
                 logger.exception("source=%s échec %d/%d", s["slug"], n, etat.SEUIL_SOMMEIL)
                 echecs.append(s["slug"])
     nettoyer_brut()  # même si une source a échoué : les autres ont écrit du brut
+    controler()
+    if rapport.est_passage_de_7h(datetime.now(UTC)):
+        rapport_quotidien()
     if echecs:
         # Le flow passe en Failed (visible dans Prefect) mais les autres sources sont écrites.
         raise RuntimeError(f"Sources en échec : {', '.join(echecs)}")

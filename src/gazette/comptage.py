@@ -30,19 +30,29 @@ def compter(items: Iterable[dict], actives: set[str]) -> Counter:
     return compte
 
 
-def afficher(compte: Counter) -> None:
-    """Une ligne par source, puis TOTAL : gardés, rejets par règle, taux de rejet."""
-    colonnes = [GARDE, *(nom for nom, _ in REGLES), *DOUBLONS]
+def par_source(compte: Counter) -> dict[str, Counter]:
+    """{source: Counter(garde / règle -> n)}, plus une ligne TOTAL."""
     lignes = {source: Counter() for source, _ in sorted(compte)} | {"TOTAL": Counter()}
     for (source, regle), n in compte.items():
         lignes[source][regle] += n
         lignes["TOTAL"][regle] += n
-    print(f"{'source':<14}" + "".join(f"{c:>19}" for c in colonnes) + f"{'rejet':>8}")
-    for source, c in lignes.items():
-        total = sum(c.values())
-        taux = (total - c[GARDE]) / total if total else 0
-        print(f"{source:<14}" + "".join(f"{c[col]:>19}" for col in colonnes) + f"{taux:>8.0%}")
+    return lignes
+
+
+def taux_rejet(c: Counter) -> float:
+    total = sum(c.values())
+    return (total - c[GARDE]) / total if total else 0.0
+
+
+def tableau(compte: Counter) -> str:
+    """Une ligne par source, puis TOTAL : gardés, rejets par règle, taux de rejet."""
+    colonnes = [GARDE, *(nom for nom, _ in REGLES), *DOUBLONS]
+    lignes = [f"{'source':<14}" + "".join(f"{c:>19}" for c in colonnes) + f"{'rejet':>8}"]
+    for source, c in par_source(compte).items():
+        lignes.append(f"{source:<14}" + "".join(f"{c[col]:>19}" for col in colonnes)
+                      + f"{taux_rejet(c):>8.0%}")
+    return "\n".join(lignes)
 
 
 if __name__ == "__main__":
-    afficher(compter(lire_bruts(), regles_actives()))
+    print(tableau(compter(lire_bruts(), regles_actives())))
