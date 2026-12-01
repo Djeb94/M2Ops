@@ -22,10 +22,18 @@ def jaccard(a: set[str], b: set[str]) -> float:
     return len(a & b) / len(a | b) if a | b else 0.0
 
 
-def dedoublonner(items: list[dict]) -> tuple[list[dict], list[tuple[dict, str]]]:
-    """(gardés, doublons) ; le plus ancien publie_le est gardé comme original."""
+def dedoublonner(
+    items: list[dict], deja_gardes: list[dict] = ()
+) -> tuple[list[dict], list[tuple[dict, str]]]:
+    """(gardés, doublons) ; le plus ancien publie_le est gardé comme original.
+
+    deja_gardes : articles gardés lors des passages précédents (source, lien, titre) ;
+    ils servent de référence mais ne sont pas renvoyés.
+    """
     gardes, doublons = [], []
-    liens, titres, ensembles = set(), set(), []
+    liens = {g.get("lien") for g in deja_gardes}
+    titres = {" ".join(mots(g["titre"])) for g in deja_gardes}
+    ensembles = [(g.get("source"), set(mots(g["titre"]))) for g in deja_gardes]
     for it in sorted(items, key=lambda it: (it.get("publie_le") is None, it.get("publie_le") or "")):
         m, lien = mots(it["titre"]), it.get("lien")
         if (lien and lien in liens) or " ".join(m) in titres:
