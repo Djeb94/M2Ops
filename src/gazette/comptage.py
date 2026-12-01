@@ -6,9 +6,8 @@ from collections.abc import Iterable, Iterator
 from pathlib import Path
 
 from gazette.brut import RACINE
-from gazette.dedoublonnage import dedoublonner
-from gazette.normalise import normaliser
-from gazette.regles import REGLES, appliquer_regles, regles_actives
+from gazette.nettoyage import trier
+from gazette.regles import REGLES, regles_actives
 
 GARDE = "garde"
 DOUBLONS = ["D01_doublon_exact", "D02_doublon_approx"]
@@ -21,17 +20,13 @@ def lire_bruts(racine: Path = RACINE) -> Iterator[dict]:
 
 
 def compter(items: Iterable[dict], actives: set[str]) -> Counter:
-    """(source, « garde » ou id de la règle / du doublon qui écarte l'item) -> nombre."""
-    compte, restants = Counter(), []
-    for it in map(normaliser, items):
-        regle = appliquer_regles(it, actives)
-        if regle:
-            compte[(it["source"], regle)] += 1
-        else:
-            restants.append(it)
-    gardes, doublons = dedoublonner(restants)
-    compte.update((it["source"], GARDE) for it in gardes)
-    compte.update((it["source"], regle) for it, regle in doublons)
+    """(source, « garde » ou id de la règle / du doublon qui écarte l'item) -> nombre.
+
+    Même tri que la tâche Prefect (nettoyage.trier) : les chiffres sont ceux écrits en base.
+    """
+    propres, rejets = trier(items, actives)
+    compte = Counter((it["source"], GARDE) for it in propres)
+    compte.update((it["source"], regle) for it, regle in rejets)
     return compte
 
 

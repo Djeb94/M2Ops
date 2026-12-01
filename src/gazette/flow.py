@@ -1,12 +1,15 @@
-"""Flows Prefect : collecte des sources actives de sources.csv -> articles_bruts/."""
+"""Flows Prefect : collecte des sources actives -> articles_bruts/, puis nettoyage -> base."""
 import time
+from collections import Counter
 
 from prefect import flow, get_run_logger, task
+from prefect.runtime import flow_run
 
-from gazette import etat
+from gazette import etat, nettoyage
 from gazette.bronze import Telechargement, fetch_feed
-from gazette.brut import ecrire_items
+from gazette.brut import RACINE, ecrire_items
 from gazette.collecte import parse_feed
+from gazette.regles import regles_actives
 from gazette.sources import charger_sources
 
 
@@ -50,6 +53,23 @@ def collecte(
     return compteurs
 
 
+@flow(name="nettoyage")
+def nettoyer_brut() -> dict:
+    """Items bruts pas encore traités -> articles_propres ou rejets (une ligne de journal)."""
+    logger = get_run_logger()
+    actives = regles_actives()  # regles.toml lu une fois par passage
+    with etat.connexion() as conn:
+        items = nettoyage.lire(nettoyage.chemins_a_traiter(RACINE, nettoyage.ids_traites(conn)))
+        propres, rejets = nettoyage.trier(items, actives, nettoyage.gardes_recents(conn))
+        nettoyage.enregistrer(conn, propres, rejets, str(flow_run.id))
+    par_regle = Counter(regle for _, regle in rejets)
+    logger.info(
+        "nettoyage lus=%d propres=%d rejets=%d %s", len(items), len(propres), len(rejets),
+        " ".join(f"{r}={n}" for r, n in sorted(par_regle.items())),
+    )
+    return {"lus": len(items), "propres": len(propres), **par_regle}
+
+
 @flow(name="collecte-toutes-sources")
 def collecte_toutes() -> dict[str, dict]:
     """Sources actives et éveillées. Une source en échec n'empêche pas les autres."""
@@ -72,6 +92,7 @@ def collecte_toutes() -> dict[str, dict]:
                 n = etat.noter_echec(conn, s["slug"])
                 logger.exception("source=%s échec %d/%d", s["slug"], n, etat.SEUIL_SOMMEIL)
                 echecs.append(s["slug"])
+    nettoyer_brut()  # même si une source a échoué : les autres ont écrit du brut
     if echecs:
         # Le flow passe en Failed (visible dans Prefect) mais les autres sources sont écrites.
         raise RuntimeError(f"Sources en échec : {', '.join(echecs)}")
