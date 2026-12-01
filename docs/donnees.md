@@ -120,5 +120,14 @@ Depuis n'importe quelle ligne propre ou rejetée, on remonte à la source :
 tels que reçus, `recupere_le`) → ligne `<source>` de `sources.csv` (flux, conditions
 d'utilisation, décision de collecte).
 
-### Rétention
-À définir : durées en attente de validation.
+### Rétention (validée le 01/12/2026)
+
+| Données | Durée | Pourquoi |
+|---|---|---|
+| Brut `articles_bruts/` | 90 jours | rejouer le nettoyage si une règle change (ex. R02) ; c'est la donnée la plus risquée (extraits longs, `payload`) : on la garde le moins longtemps utile |
+| `articles_propres` | 1 an | quelques Ko par article ; sert aux tendances des thèmes (TD 5) |
+| `rejets` | 90 jours | rapport quotidien et calibrage des règles ; au-delà, le journal (`qualite.md` §5) suffit |
+| Éditions | 30 jours accessibles, puis stockage froid jusqu'à 1 an | stockage froid = export compressé dans un volume local (budget zéro) |
+| Journaux Prefect | 30 jours | diagnostic des pannes récentes |
+
+La purge n'est pas encore automatisée.
