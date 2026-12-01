@@ -7,7 +7,7 @@ quels paramètres, quel modèle, quelles métriques, quels résultats.
 ## 1. La chaîne
 
 ```
-articles_propres (24 h) → embeddings (cache) → k-means (10) → nommage TF-IDF → themes + articles_themes
+articles_propres (24 h) → embeddings (cache) → HDBSCAN → 10 plus gros + faits divers à part → nommage TF-IDF → themes + articles_themes
                                                                           ↘ runs (traçage)
 ```
 
@@ -17,8 +17,10 @@ articles_propres (24 h) → embeddings (cache) → k-means (10) → nommage TF-I
 | Texte | `embeddings.texte` | titre + extrait (≤ 300 car.) | ce que l'on a le droit de stocker ; l'extrait précise un titre court |
 | Vecteurs | `embeddings.Encodeur` | `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` via `fastembed` (ONNX, CPU), 384 dimensions, normalisés | multilingue (français), léger (0,22 Go), gratuit, sans PyTorch ; écartés : API payante (clé, coût), PyTorch (image beaucoup plus lourde) |
 | Cache | table `embeddings` (`article_id`, `modele`) | un article n'est vectorisé qu'une fois par modèle | ne pas recalculer ; changer de modèle recalcule tout |
-| Regroupement | `themes.regrouper` | **k-means, 10 thèmes** (scikit-learn), graine fixe ; HDBSCAN reste disponible (`methode: hdbscan`) | demandé : une dizaine de thèmes larges pour l'édition, chaque article classé ; HDBSCAN donnait ~80 thèmes fins, et réglé pour ~10 thèmes il laissait 65 à 80 % des articles en bruit (mesures §5 bis) ; écartés : regroupement hiérarchique (un groupe fourre-tout), BERTopic (toute la chaîne d'un bloc) |
-| Nommage | `themes.nommer` | TF-IDF où un document = un groupe ; les mots les plus discriminants, sans mots vides (`config/mots_vides_fr.txt`) | v1 du sujet : explicable, sans LLM ni coût |
+| Regroupement | `themes.regrouper` | **HDBSCAN** (scikit-learn), `min_cluster_size` 5 | trouve les vrais sujets, chacun dense ; un fait isolé reste en bruit au lieu d'être forcé dans un thème ; écartés : k-means à 10 groupes (fourre-tout, mesuré §5 bis), hiérarchique (un groupe fourre-tout), BERTopic (toute la chaîne d'un bloc) |
+| Sélection | `themes.selectionner` | thèmes du jour = les **10 plus gros groupes** (numéros 1 à 10) ; le reste = « autres sujets » (`numero` NULL) | une édition de 10 sujets ; les sujets isolés ne polluent pas les thèmes |
+| Faits divers | `themes.selectionner` | mis à part (thème `0`, « faits divers ») : article dont la rubrique contient « faits divers », ou groupe dont la majorité des articles a une rubrique faits divers / justice | surtout de la presse locale, sans lien entre eux ; la rubrique `justice` seule n'écarte pas un article (procès Sarkozy) |
+| Nommage | `themes.nommer` | score d'un mot = part des articles du groupe qui le contiennent − part des autres articles ; sans mots vides (`config/mots_vides_fr.txt`) | explicable, sans LLM ni coût ; remplace le TF-IDF par groupe, qui choisissait des mots rares (« pandas » pour un groupe de 100 articles) |
 
 ## 2. Paramètres : `config/clustering.yaml`
 
@@ -100,6 +102,8 @@ Les 12 plus gros :
 
 ## 5 bis. Passage à 10 thèmes (01/12/2026)
 
+### Essai 1 : k-means, 10 groupes imposés (abandonné)
+
 Objectif : une dizaine de thèmes larges au lieu de ~80. Mesuré sur la fenêtre de 24 h du
 01/12 (901 articles dont le vecteur était en cache, sans écrire en base) :
 
@@ -132,6 +136,41 @@ fenêtre 30/11 13:13 → 01/12 13:13 UTC, 1 016 articles, 120 vecteurs calculés
 125 présidentielle · teddy · riner ; 101 bassin · marchand · finale ; 100 pandas · beauval · tsunami ;
 90 grève · décembre · mobilisation ; 56 sarkozy · nicolas · libyen ; 45 russie · ukraine · guerre ;
 37 espagne · droite · législatives.
+
+### Problèmes relevés à la relecture du run k-means
+
+- « mort · homme · viols » (159) : surtout des faits divers et de la justice, presse locale ;
+- « france · hausse · eau » (172) : fourre-tout économie / société / santé ; « eau » vient de quelques articles ;
+- « pandas · beauval · tsunami » (100) : fourre-tout de vie locale (routes, mairies, incendies) ;
+- « bassin · marchand · finale » (101) : en fait le sport, mal nommé (« petit bassin » = Mondiaux de natation).
+
+Deux causes : 10 groupes imposés forcent des sujets sans rapport ensemble ; le nommage
+TF-IDF choisit les mots rares d'un groupe, pas ceux que ses articles partagent.
+
+### Essai 2 (retenu) : HDBSCAN, 10 plus gros groupes, faits divers à part
+
+Run `d336d080-a36f-40d7-a4f2-935569579e9f`, 984 articles, 0 vecteur calculé (cache), 0,9 s ;
+34 groupes trouvés, 10 gardés ; taille médiane 24 ; silhouette 0,362 (thèmes du jour) ;
+hors thèmes 74,8 % (autres sujets + faits divers), dont faits divers 10,6 %.
+
+| N° | Taille | Nom | Mots-clés |
+|---|---|---|---|
+| 1 | 44 | sarkozy · nicolas · condamné | sarkozy, nicolas, condamné, affaire, financement |
+| 2 | 34 | droite · espagne · extrême | droite, espagne, extrême, législatives, parti |
+| 3 | 32 | france · ligue · finale | france, ligue, finale, coupe, sort |
+| 4 | 30 | grève · décembre · mobilisation | grève, décembre, mobilisation, journée, salaires |
+| 5 | 26 | noël · décembre · fin | noël, décembre, fin, calendrier, avent |
+| 6 | 22 | bassin · petit · marchand | bassin, petit, marchand, léon, pékin |
+| 7 | 16 | droite · larcher · présidentielle | droite, larcher, présidentielle, gérard, primaire |
+| 8 | 15 | ukraine · guerre · zelensky | ukraine, guerre, zelensky, kiev, crimée |
+| 9 | 14 | france · licences · canadien | france, licences, canadien, cyberattaque, exportations |
+| 10 | 15 | accord · luc · mélenchon | accord, luc, mélenchon, jean, écologistes |
+| 0 | 104 | faits divers | homme, novembre, procès, avoir, femme |
+
+Relecture : 9 thèmes nets ; le n° 9 regroupe sécurité / cyber / défense (cyberattaque au
+Canada, drones, risque nucléaire) avec quelques intrus, et son nom est mal choisi. « avoir »
+ajouté aux mots vides après ce run. Contrepartie assumée : les 10 thèmes couvrent un quart
+des articles ; le reste est en « autres sujets » (surtout local, sujets isolés).
 
 ## 6. Pour le TD 6 : relecture de deux journées
 

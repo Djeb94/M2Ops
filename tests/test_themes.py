@@ -5,12 +5,14 @@ import pytest
 
 from gazette.themes import (
     BRUIT,
+    FAITS_DIVERS,
     charger_config,
     hash_entree,
     metriques,
     mots_vides,
     nommer,
     regrouper,
+    selectionner,
 )
 
 
@@ -27,7 +29,7 @@ def test_config_complete():
     cfg = charger_config()
     assert cfg["fenetre_heures"] == 24
     r = cfg["regroupement"]
-    assert r["methode"] == "kmeans" and r["kmeans"]["n_clusters"] == 10
+    assert r["methode"] == "hdbscan" and cfg["selection"]["nb_themes"] == 10
     assert {"min_cluster_size", "min_samples", "metric"} <= set(r["hdbscan"])
 
 
@@ -104,4 +106,32 @@ def test_resume_markdown_pour_l_artefact():
 
     m = {"nb_themes": 1, "taille_mediane": 3.0, "part_bruit": 0.25, "silhouette": None}
     texte = resume_markdown("abc", m, [(3, "espagne · droite", ["espagne", "droite"])])
-    assert "bruit 25%" in texte and texte.endswith("| 3 | espagne · droite | espagne, droite |")
+    assert "hors thèmes 25%" in texte and texte.endswith("| 3 | espagne · droite | espagne, droite |")
+
+
+SEL = {"nb_themes": 2, "faits_divers": {"rubrique_article": "faits[- ]divers",
+                                         "rubrique_groupe": "faits[- ]divers|justice",
+                                         "part_groupe": 0.5}}
+
+
+def test_selection_garde_les_plus_gros_groupes_numerotes_par_taille():
+    groupes = np.array([7] * 2 + [3] * 4 + [5] * 3 + [BRUIT])
+    sortie = selectionner(groupes, [""] * 10, SEL)
+    # 3 (4 articles) -> 1, 5 (3 articles) -> 2, 7 (2 articles) -> autres sujets
+    assert sortie.tolist() == [BRUIT] * 2 + [1] * 4 + [2] * 3 + [BRUIT]
+
+
+def test_faits_divers_mis_a_part_par_article_et_par_groupe():
+    groupes = np.array([0, 0, 0, 1, 1, 1, BRUIT])
+    rubriques = ["justice", "faits-divers", "societe",  # groupe 0 : 2/3 -> faits divers
+                 "justice", "politique", "politique",  # groupe 1 : 1/3 -> thème gardé
+                 "faits divers - justice"]              # article seul -> faits divers
+    sortie = selectionner(groupes, rubriques, SEL)
+    assert sortie.tolist() == [FAITS_DIVERS] * 3 + [1] * 3 + [FAITS_DIVERS]
+
+
+def test_nommer_ecarte_les_mots_rares():
+    textes = ["Noël : le marché ouvre", "Marché de Noël à Lyon", "Noël et les pandas",
+              "Grève des trains", "Grève à la SNCF"]
+    noms = nommer(textes, np.array([0, 0, 0, 1, 1]), mots_vides(), 2)
+    assert noms[0][0] == "noël" and "pandas" not in noms[0] and noms[1][0] == "grève"

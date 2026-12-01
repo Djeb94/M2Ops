@@ -39,19 +39,22 @@ Dépôt : https://github.com/Djeb94/M2Ops.git
 - **Embeddings** : `paraphrase-multilingual-MiniLM-L12-v2` via `fastembed` (ONNX, CPU),
   téléchargé à la construction de l'image. **Écartés** : API d'embeddings (clé, coût) ;
   sentence-transformers + PyTorch (image beaucoup plus lourde).
-- **Regroupement** (remplacé le 01/12 par k-means, voir plus bas) : HDBSCAN (nombre de thèmes trouvé seul, bruit accepté). **Écartés** :
+- **Regroupement** (complété le 01/12 : 10 plus gros groupes, voir plus bas) : HDBSCAN (nombre de thèmes trouvé seul, bruit accepté). **Écartés** :
   k-means (k à fixer chaque jour, pas de bruit) ; BERTopic (chaîne complète, moins explicable).
 - **Nommage** : TF-IDF par groupe, mots vides français. **Écarté** : LLM (coût, non requis).
 - **Traçage** : table `runs` en Postgres (migration 003, accord de Léon le 01/12).
   **Écarté** : MLflow (un service de plus à faire tourner).
 - **Paramètres** : `config/clustering.yaml` (YAML imposé par le TD ; `pyyaml` déjà présent).
 
-## 01/12/2026 : 10 thèmes par jour (k-means)
+## 01/12/2026 : 10 thèmes par jour
 
-- **Regroupement** : k-means, k = 10, `random_state` 0 (remplace HDBSCAN comme méthode par
-  défaut ; HDBSCAN reste dans `config/clustering.yaml`, `methode: hdbscan`). Demandé par
-  Léon : une dizaine de thèmes larges. Mesures dans `docs/mlops.md` §5 bis.
-- **Pourquoi pas HDBSCAN réglé plus large** : pour ~10 thèmes il met 65 à 80 % des articles
-  en bruit ; k-means classe tous les articles, au prix d'une silhouette plus basse (0,09).
-- **Écarté** : regroupement hiérarchique (moyenne cosinus : un groupe de 792 articles sur
-  901 ; ward : silhouette 0,04).
+- **Demande** (Léon) : une dizaine de thèmes larges, faits divers à part. Mesures et
+  relecture dans `docs/mlops.md` §5 bis.
+- **Retenu** : HDBSCAN (`min_cluster_size` 5) puis les 10 plus gros groupes ; le reste en
+  « autres sujets ». Faits divers mis à part (thème 0) d'après la rubrique de l'article
+  (« faits divers ») ou la majorité de son groupe (faits divers / justice). Nommage : mots
+  partagés par le plus d'articles du groupe et le moins ailleurs.
+- **Écarté** : k-means à 10 groupes (essayé le 01/12, run `fa1a555c…`) : tous les articles
+  classés mais 3 ou 4 thèmes fourre-tout (silhouette 0,08) ; HDBSCAN réglé pour ~10 groupes
+  (65 à 80 % de bruit) ; hiérarchique (un groupe de 792 articles sur 901).
+- **Contrepartie** : les 10 thèmes couvrent environ un quart des articles.
