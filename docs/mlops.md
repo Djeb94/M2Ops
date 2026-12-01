@@ -178,8 +178,23 @@ des articles ; le reste est en « autres sujets » (surtout local, sujets isolé
 
 ## 6. Relecture de deux journées (TD 6)
 
-À remplir après relecture à la main des thèmes de deux journées : ce qui est bon, ce qui
-est absurde, une hypothèse sur pourquoi.
+Dix articles tirés au hasard par run (`python -m gazette.evaluation echantillon`), jugés à
+la main : l'article est-il bien placé dans son thème ? Fichiers dans `docs/relectures/`.
+
+**01/12/2026, run `d336d080` : 9/10 bien placés** (`2026-12-01-d336d080.csv`, relu par Léon).
+
+- Bon : les 5 articles « faits divers » sont bien des faits divers (procès, meurtre, viols,
+  incendie, secours en montagne) ; les thèmes Sarkozy (2 articles) et droite / Larcher
+  (1 article) sont nets.
+- Absurde : « Allocations familiales, APL, RSA, AAH… Le calendrier 2027 des versements de
+  la CAF » est rangé dans « noël · décembre · fin », sans rapport avec Noël.
+- Hypothèse : « calendrier » fait partie des mots-clés du thème n° 5 (calendrier de
+  l'avent) ; le titre de la CAF le contient, ce qui a dû le rapprocher du groupe alors que
+  le sujet n'a rien à voir.
+- Limite : l'échantillon ne touche que 4 thèmes sur 11 (dont 5 articles sur 10 en faits
+  divers, le plus gros groupe) ; dix articles ne disent rien des 7 autres thèmes.
+
+**Deuxième journée** : à faire après le run de 7 h du 02/12.
 
 ## 7. Évaluation automatique (TD 6)
 
