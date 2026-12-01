@@ -3,3 +3,6 @@
 R01_gabarit = true
 R02_video = false  # désactivée le 30/11 : voir docs/qualite.md §5
 R03_programme_tv = true
+R04_horoscope = true
+R05_publi = true
+R06_jeux = true
