@@ -73,7 +73,7 @@ Deux runs lancés pour vérifier la chaîne (sur la pile Docker, base réelle) :
 | `3c4ddf5d…` | 30/11 10:39 → 01/12 10:39 | 978 | 43 (cache) | 85 | 4 | 44,2 % | 0,331 | 4 s |
 
 Modèle : révision `faf4aa422582`, fastembed 0.9.1. Paramètres : `min_cluster_size` 3,
-`min_samples` 2. Les thèmes en base sont ceux du run `3c4ddf5d-8a58-4940-b774-d213f171ca02`.
+`min_samples` 2. Ces thèmes sont ceux du run `3c4ddf5d-8a58-4940-b774-d213f171ca02` (depuis, voir §5 bis).
 Les 12 plus gros :
 
 | Taille | Nom | Mots-clés |
@@ -124,6 +124,14 @@ Avec la graine 1, les mêmes 10 thèmes à quelques dizaines d'articles près.
 compacts, et chaque article est rangé quelque part, y compris les faits divers isolés.
 Certains groupes sont des fourre-tout (« homme · mort · novembre » = faits divers ;
 « provence · novembre · france » = presse régionale) : à vérifier à la relecture du TD 6.
+
+Premier run réel en k-means (flow `themes`, base réelle) : `fa1a555c-402f-4184-b698-4480572eaad2`,
+fenêtre 30/11 13:13 → 01/12 13:13 UTC, 1 016 articles, 120 vecteurs calculés (reste en cache),
+10 thèmes, taille médiane 100,5, bruit 0 %, silhouette 0,079, durée 9,5 s. Thèmes (taille · nom) :
+172 france · hausse · eau ; 159 mort · homme · viols ; 131 noël · décembre · provence ;
+125 présidentielle · teddy · riner ; 101 bassin · marchand · finale ; 100 pandas · beauval · tsunami ;
+90 grève · décembre · mobilisation ; 56 sarkozy · nicolas · libyen ; 45 russie · ukraine · guerre ;
+37 espagne · droite · législatives.
 
 ## 6. Pour le TD 6 : relecture de deux journées
 
