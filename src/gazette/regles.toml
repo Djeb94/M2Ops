@@ -1,0 +1,5 @@
+# Règles d'exclusion : true = active. Voir docs/qualite.md.
+[regles]
+R01_gabarit = true
+R02_video = false  # désactivée le 30/11 : voir docs/qualite.md §5
+R03_programme_tv = true

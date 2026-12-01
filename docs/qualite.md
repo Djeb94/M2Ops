@@ -17,16 +17,19 @@ Constats faits le 30/11/2026 sur 610 items bruts (12 sources).
 
 ## 2. Règles d'exclusion
 
-| Id | Ce qu'elle écarte | Pourquoi | Exemple observé | Nb au 30/11 |
+| Id | Ce qu'elle écarte | Pourquoi | Exemple observé | Nb au 30/11 (1) |
 |---|---|---|---|---|
-| R01_gabarit | titre contenant `$content` | page de gabarit non rendue | `Vidéo. $content.TitleNoTags` | ≥ 2 |
-| R02_video | titre commençant par `VIDÉO.` / `VIDEO.` / `Vidéo.` | le lien mène à une vidéo, pas à un article ; limite : perd quelques vraies infos, taux suivi dans le rapport | `VIDÉO. Plafonds effondrés…` | à mesurer |
+| R01_gabarit | titre contenant `$content` | page de gabarit non rendue | `Vidéo. $content.TitleNoTags` | 2 |
+| R02_video | titre commençant par `VIDÉO.` / `VIDEO.` / `Vidéo.` | le lien mène à une vidéo, pas à un article ; limite : perd quelques vraies infos, taux suivi dans le rapport | `VIDÉO. Plafonds effondrés…` | 4 (désactivée, §5) |
 | R03_programme_tv | titre contenant « programme télé » / « programme TV » | pas une information | « …notre programme télé et podcast de la semaine » | 1 |
 | R04_horoscope | rubrique `horoscope` | pas une information | non observé au 30/11 | 0 |
 | R05_publi | rubrique ou titre ancré : « publi-communiqué », « contenu sponsorisé », « en partenariat avec » | contenu payé | non observé au 30/11 | 0 |
 | R06_jeux | rubrique `jeux` | pas une information | non observé au 30/11 | 0 |
 | D01_doublon_exact | même lien, ou même titre normalisé, déjà gardé | même article publié par deux titres d'un groupe | Sarkozy, Trogneux, Mabille ×2 (EBRA) | à mesurer |
 | D02_doublon_approx | Jaccard des mots des titres ≥ 0,7 (paire Rima Hassan ≈ 0,76) | même dépêche, titre retouché | « Rima Hassan condamnée… » / « Paris. Apologie… : Rima Hassan condamnée… » | à mesurer |
+
+(1) Mesuré le 30/11/2026 avec `python -m gazette.comptage` sur 680 items bruts
+(la collecte a continué depuis le constat sur 610) : 673 gardés, 7 rejetés.
 
 Les règles sont appliquées dans l'ordre ; un item rejeté garde l'id de la
 première règle qui l'écarte (table `rejets`).
@@ -48,9 +51,11 @@ Le même sujet traité par plusieurs journaux (les élections en Espagne,
 | Aucun titre vide | 0 | 0 |
 | Aucun encodage cassé (`Ã©`, `â€`) | 0 | 0 |
 | Aucune date dans le futur | 0 | 0 |
-| Taux de rejet d'une source | ≤ 80 % | à mesurer |
+| Taux de rejet d'une source | ≤ 80 % | 4 % au plus (humanite), R01-R03 seules |
 
 ## 5. Journal des ajustements
 
 | Date | Règle | Changement | Pourquoi |
 |---|---|---|---|
+| 30/11/2026 | R02_video | désactivée (`regles.toml` : `false`) | mesure sur 680 items : 4 rejets, tous ladepeche, tous de vraies informations (rugby, fait divers) ; `normaliser` retire déjà le préfixe `VIDÉO.` du titre |
+| 01/12/2026 | R02_video | désactivation maintenue | sur 1 329 items, R02 aurait aussi écarté 1 item lemonde (format vidéo probable) ; 4 vraies infos perdues sur 680 |
