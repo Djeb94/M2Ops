@@ -1,5 +1,6 @@
 """Dédoublonnage D01 (exact) et D02 (approché), après normaliser et les règles.
 
+D02 ne compare que des sources différentes (décision du 01/12).
 Limite : chaque item est comparé à tous les articles déjà gardés, O(n²).
 Sur un jour de collecte (quelques centaines d'items) c'est négligeable ;
 sur des mois de brut, il faudrait restreindre la fenêtre de comparaison.
@@ -29,11 +30,12 @@ def dedoublonner(items: list[dict]) -> tuple[list[dict], list[tuple[dict, str]]]
         m, lien = mots(it["titre"]), it.get("lien")
         if (lien and lien in liens) or " ".join(m) in titres:
             doublons.append((it, "D01_doublon_exact"))
-        elif any(jaccard(set(m), e) >= SEUIL_D02 for e in ensembles):
-            doublons.append((it, "D02_doublon_approx"))
+        elif any(src != it.get("source") and jaccard(set(m), e) >= SEUIL_D02
+                 for src, e in ensembles):
+            doublons.append((it, "D02_doublon_approx"))  # entre sources différentes
         else:
             gardes.append(it)
-            ensembles.append(set(m))
+            ensembles.append((it.get("source"), set(m)))
         liens.add(lien)  # D01 : « déjà vu », doublons compris
         titres.add(" ".join(m))
     return gardes, doublons

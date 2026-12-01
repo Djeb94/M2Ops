@@ -55,3 +55,13 @@ def test_items_sans_lien_ne_sont_pas_des_doublons():
     a = {"titre": "Un premier titre", "publie_le": None}
     b = {"titre": "Tout autre chose", "publie_le": None}
     assert dedoublonner([a, b]) == ([a, b], [])
+
+
+def test_d02_pas_dans_une_meme_source():
+    # Faux positif mesuré le 01/12 (Jaccard 0,75) : deux articles météo distincts de nicematin.
+    alpes = it("nicematin", "Jusqu’à -5 degrés le matin dans les Alpes-Maritimes, on fait le "
+               "point sur les prévisions météo pour cette première semaine de décembre",
+               "2026-11-30T06:00:00+00:00")
+    var = it("nicematin", "Jusqu’à -2 degrés dans le Var, on fait le point sur les prévisions "
+             "météo pour cette première semaine de décembre", "2026-11-30T07:00:00+00:00")
+    assert dedoublonner([alpes, var]) == ([alpes, var], [])
