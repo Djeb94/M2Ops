@@ -22,9 +22,9 @@ Constats faits le 30/11/2026 sur 610 items bruts (12 sources).
 | R01_gabarit | titre contenant `$content` | page de gabarit non rendue | `Vidéo. $content.TitleNoTags` | 2 |
 | R02_video | titre commençant par `VIDÉO.` / `VIDEO.` / `Vidéo.` | le lien mène à une vidéo, pas à un article ; limite : perd quelques vraies infos, taux suivi dans le rapport | `VIDÉO. Plafonds effondrés…` | 4 (désactivée, §5) |
 | R03_programme_tv | titre contenant « programme télé » / « programme TV » | pas une information | « …notre programme télé et podcast de la semaine » | 1 |
-| R04_horoscope | rubrique `horoscope` | pas une information | non observé au 30/11 | 0 |
-| R05_publi | rubrique ou titre ancré : « publi-communiqué », « contenu sponsorisé », « en partenariat avec » | contenu payé | non observé au 30/11 | 0 |
-| R06_jeux | rubrique `jeux` | pas une information | non observé au 30/11 | 0 |
+| R04_horoscope | rubrique `horoscope` | pas une information | non observé au 30/11 | 0 (codée, 0 au 01/12 sur 1 390 items) |
+| R05_publi | rubrique ou titre ancré : « publi-communiqué », « contenu sponsorisé », « en partenariat avec » | contenu payé | non observé au 30/11 | 0 (codée, 0 au 01/12 sur 1 390 items) |
+| R06_jeux | rubrique `jeux` | pas une information | non observé au 30/11 | 0 (codée, 0 au 01/12 sur 1 390 items) |
 | D01_doublon_exact | même lien, ou même titre normalisé, déjà gardé | même article publié par deux titres d'un groupe | Sarkozy, Trogneux, Mabille ×2 (EBRA) | 17 (2) |
 | D02_doublon_approx | Jaccard des mots des titres ≥ 0,7, entre sources différentes (paire Rima Hassan : 0,722 mesuré par le test) | même dépêche, titre retouché | « Rima Hassan condamnée… » / « Paris. Apologie… : Rima Hassan condamnée… » | 31 (2) |
 

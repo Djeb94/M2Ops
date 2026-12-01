@@ -8,6 +8,10 @@ FICHIER_CONFIG = Path(__file__).with_name("regles.toml")
 
 _GABARIT = re.compile(r"\$content|\{\{")
 _PROG_TV = re.compile(r"programme (télé|tv)", re.IGNORECASE)
+# Ancré au début (titre, préfixe ou rubrique) : « en partenariat avec » au milieu d'un titre
+# est une vraie information (« … en partenariat avec l'Unesco »).
+_PUBLI = re.compile(r"^(publi-?communiqu[ée]|contenu sponsoris[ée]|en partenariat avec)",
+                    re.IGNORECASE)
 
 
 def r01_gabarit(item: dict) -> bool:
@@ -22,8 +26,22 @@ def r03_programme_tv(item: dict) -> bool:
     return bool(_PROG_TV.search(item["titre"]))
 
 
+def r04_horoscope(item: dict) -> bool:
+    return item.get("rubrique") == "horoscope"  # rubrique déjà normalisée (minuscules)
+
+
+def r05_publi(item: dict) -> bool:
+    champs = (item["titre"], item.get("prefixe") or "", item.get("rubrique") or "")
+    return any(_PUBLI.match(c) for c in champs)
+
+
+def r06_jeux(item: dict) -> bool:
+    return item.get("rubrique") == "jeux"
+
+
 REGLES = [("R01_gabarit", r01_gabarit), ("R02_video", r02_video),
-          ("R03_programme_tv", r03_programme_tv)]
+          ("R03_programme_tv", r03_programme_tv), ("R04_horoscope", r04_horoscope),
+          ("R05_publi", r05_publi), ("R06_jeux", r06_jeux)]
 
 
 def regles_actives(chemin: Path = FICHIER_CONFIG) -> set[str]:
