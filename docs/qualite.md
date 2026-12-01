@@ -25,11 +25,15 @@ Constats faits le 30/11/2026 sur 610 items bruts (12 sources).
 | R04_horoscope | rubrique `horoscope` | pas une information | non observé au 30/11 | 0 |
 | R05_publi | rubrique ou titre ancré : « publi-communiqué », « contenu sponsorisé », « en partenariat avec » | contenu payé | non observé au 30/11 | 0 |
 | R06_jeux | rubrique `jeux` | pas une information | non observé au 30/11 | 0 |
-| D01_doublon_exact | même lien, ou même titre normalisé, déjà gardé | même article publié par deux titres d'un groupe | Sarkozy, Trogneux, Mabille ×2 (EBRA) | à mesurer |
-| D02_doublon_approx | Jaccard des mots des titres ≥ 0,7 (paire Rima Hassan ≈ 0,76) | même dépêche, titre retouché | « Rima Hassan condamnée… » / « Paris. Apologie… : Rima Hassan condamnée… » | à mesurer |
+| D01_doublon_exact | même lien, ou même titre normalisé, déjà gardé | même article publié par deux titres d'un groupe | Sarkozy, Trogneux, Mabille ×2 (EBRA) | 17 (2) |
+| D02_doublon_approx | Jaccard des mots des titres ≥ 0,7, entre sources différentes (paire Rima Hassan : 0,722 mesuré par le test) | même dépêche, titre retouché | « Rima Hassan condamnée… » / « Paris. Apologie… : Rima Hassan condamnée… » | 31 (2) |
 
 (1) Mesuré le 30/11/2026 avec `python -m gazette.comptage` sur 680 items bruts
 (la collecte a continué depuis le constat sur 610) : 673 gardés, 7 rejetés.
+(2) Mesuré le 01/12/2026 avec `python -m gazette.comptage` sur 1 359 items bruts,
+après R01-R03 : 1 305 gardés, D01 = 17, D02 = 31 (32 avant la restriction aux sources
+différentes, voir §5). Limite : chaque item est comparé à tous les articles gardés,
+coût O(n²) ; acceptable sur un jour de collecte, à borner (fenêtre de dates) au-delà.
 
 Les règles sont appliquées dans l'ordre ; un item rejeté garde l'id de la
 première règle qui l'écarte (table `rejets`).
@@ -59,3 +63,4 @@ Le même sujet traité par plusieurs journaux (les élections en Espagne,
 |---|---|---|---|
 | 30/11/2026 | R02_video | désactivée (`regles.toml` : `false`) | mesure sur 680 items : 4 rejets, tous ladepeche, tous de vraies informations (rugby, fait divers) ; `normaliser` retire déjà le préfixe `VIDÉO.` du titre |
 | 01/12/2026 | R02_video | désactivation maintenue | sur 1 329 items, R02 aurait aussi écarté 1 item lemonde (format vidéo probable) ; 4 vraies infos perdues sur 680 |
+| 01/12/2026 | D02_doublon_approx | seuil 0,7 validé, comparaison limitée aux sources différentes | revue des 32 paires mesurées : 1 faux positif, 2 articles météo nicematin distincts (Jaccard 0,75) ; monter le seuil aurait perdu la paire Rima Hassan (0,722) ; D02 passe à 31 |
