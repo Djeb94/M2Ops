@@ -32,6 +32,7 @@ services:
     environment:
       PREFECT_API_URL: http://prefect:4200/api
       DATABASE_URL: postgresql://gazette:${POSTGRES_PASSWORD:-gazette_dev}@postgres:5432/gazette
+      DISCORD_WEBHOOK_URL: ${DISCORD_WEBHOOK_URL:-}  # secret, dans .env (non versionné)
     volumes:
       - bruts:/app/articles_bruts
     depends_on:

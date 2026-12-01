@@ -50,12 +50,17 @@ Le même sujet traité par plusieurs journaux (les élections en Espagne,
 
 ## 4. Contrôles après chaque passage
 
-| Contrôle | Seuil | Constat au 30/11 |
-|---|---|---|
-| Aucun titre vide | 0 | 0 |
-| Aucun encodage cassé (`Ã©`, `â€`) | 0 | 0 |
-| Aucune date dans le futur | 0 | 0 |
-| Taux de rejet d'une source | ≤ 80 % | 4 % au plus (humanite), R01-R03 seules |
+Automatisés depuis le 01/12 : flow Prefect `controles` (`src/gazette/controles.py`), lancé
+après le nettoyage à chaque passage, sur les articles écrits en base dans les 24 dernières
+heures. Un contrôle en échec écrit un `ERROR` dans Prefect et envoie une alerte Discord
+(`src/gazette/alerte.py`) ; le flow ne passe pas en échec (qualité des données, pas panne).
+
+| Contrôle | Seuil | Constat au 30/11 (brut) | Constat au 01/12 (base, 1 390 items) |
+|---|---|---|---|
+| Aucun titre vide | 0 | 0 | 0 |
+| Aucun encodage cassé (`Ã`, `â€`) | 0 | 0 | 0 |
+| Aucune date dans le futur | 0 | 0 | 0 |
+| Taux de rejet d'une source | ≤ 80 % | 4 % au plus (humanite), R01-R03 seules | 18 % au plus (leprogres, dont 13 copies EBRA en D01) |
 
 ## 5. Journal des ajustements
 

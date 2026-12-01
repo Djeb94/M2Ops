@@ -20,3 +20,16 @@ Dépôt : https://github.com/Djeb94/M2Ops.git
   doublons, dont la paire de calibrage Rima Hassan à 0,722).
 - **Pourquoi** : sur 32 paires revues, le seul faux positif était interne à une source
   (2 articles météo nicematin) ; une source ne republie pas une dépêche sous un autre titre.
+
+## 01/12/2026 : tâche de nettoyage, rapport et alerte
+
+- **Nettoyage** : flow Prefect `nettoyage`, lancé à la fin de chaque collecte. Ne traite que
+  les items bruts absents de `articles_propres` et `rejets` ; une transaction,
+  `ON CONFLICT (id) DO NOTHING` (relançable). Dédoublonnage aussi contre les articles gardés
+  des **48 dernières heures** (horizon de l'édition 24 h + marge ; borne le coût O(n²)).
+- **Rapport quotidien** : lu en base (24 h, `GROUP BY source, regle`), produit au passage de
+  7 h (heure de Paris) dans le journal Prefect ; même tableau que `gazette.comptage`.
+- **Alerte** : webhook Discord (gratuit, sans dépendance : `requests` déjà présent). URL secrète
+  dans `.env` (ignoré par git), variable `DISCORD_WEBHOOK_URL`. Sans URL : `WARNING`, pas d'échec.
+- **Écarté** : e-mail (serveur SMTP et identifiants à gérer) ; faire échouer le flow sur une
+  anomalie (mélangerait panne du pipeline et qualité des données).
