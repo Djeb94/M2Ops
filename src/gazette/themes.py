@@ -16,7 +16,7 @@ from sklearn.cluster import HDBSCAN, KMeans
 from sklearn.feature_extraction.text import CountVectorizer
 from sklearn.metrics import silhouette_score
 
-from gazette import embeddings
+from gazette import embeddings, evaluation
 
 RACINE = Path(__file__).resolve().parents[2]  # /app dans l'image Docker
 CONFIG = RACINE / "config" / "clustering.yaml"
@@ -125,9 +125,12 @@ def nommer(textes: list[str], etiquettes: np.ndarray, vides: list[str],
 
 
 def resume_markdown(run_id: str, m: dict, lignes: list[tuple[int, str, list[str]]]) -> str:
-    """Artefact Prefect « themes-du-jour » : métriques du run puis thèmes (taille, nom, mots)."""
-    tete = (f"Run `{run_id}` : {m['nb_themes']} thèmes, taille médiane {m['taille_mediane']},"
-            f" hors thèmes {m['part_bruit']:.0%}, silhouette {m['silhouette']}\n\n"
+    """Artefact Prefect « themes-du-jour » : verdict, métriques du run, puis thèmes."""
+    tete = (f"Run `{run_id}` (version `{m.get('version')}`) : verdict **{m.get('verdict')}**"
+            + (f" ({' ; '.join(m['raisons'])})" if m.get("raisons") else "") + "\n\n"
+            f"{m['nb_themes']} thèmes, taille médiane {m['taille_mediane']},"
+            f" hors thèmes {m['part_hors_themes']:.0%}, bruit {m['part_bruit']:.0%},"
+            f" plus gros thème {m['part_plus_gros_theme']:.0%}, silhouette {m['silhouette']}\n\n"
             "| taille | nom | mots-clés |\n|---|---|---|")
     return "\n".join([tete, *(f"| {t} | {n} | {', '.join(mc)} |" for t, n, mc in lignes)])
 
@@ -152,52 +155,75 @@ def articles_fenetre(conn, debut: datetime, fin: datetime) -> list[dict]:
     return [{"id": i, "titre": t, "resume": r, "rubrique": rub} for i, t, r, rub in curseur]
 
 
+def calculer(articles: list[dict], vecteurs: np.ndarray, cfg: dict) -> tuple[np.ndarray, dict, dict]:
+    """(étiquettes finales, mots-clés par thème, métriques). Sans base : partagé par le
+    pipeline, le déploiement et la CI."""
+    groupes = regrouper(vecteurs, cfg["regroupement"])
+    etiquettes = selectionner(groupes, [a.get("rubrique") or "" for a in articles],
+                              cfg["selection"])
+    mots = nommer([embeddings.texte(a) for a in articles], etiquettes, mots_vides(),
+                  cfg["nommage"]["nb_mots_cles"])
+    # Silhouette et tailles sur les thèmes du jour seulement (faits divers et autres = hors thèmes).
+    m = metriques(vecteurs, np.where(etiquettes == FAITS_DIVERS, BRUIT, etiquettes))
+    n = len(etiquettes)
+    tailles = [int((etiquettes == g).sum()) for g in set(etiquettes.tolist()) - {BRUIT, FAITS_DIVERS}]
+    m["part_hors_themes"] = m.pop("part_bruit")
+    m |= {"part_bruit": round(float((groupes == BRUIT).mean()), 3) if n else 0.0,  # bruit HDBSCAN
+          "part_plus_gros_theme": round(max(tailles) / n, 3) if tailles else 0.0,
+          "part_faits_divers": round(float((etiquettes == FAITS_DIVERS).mean()), 3) if n else 0.0,
+          "groupes_trouves": len(set(groupes.tolist()) - {BRUIT})}
+    return etiquettes, mots, m
+
+
 def produire_themes(conn, run_id: str, maintenant: datetime, cfg: dict,
-                    encodeur: embeddings.Encodeur) -> dict:
-    """Un run complet : fenêtre -> vecteurs (cache) -> groupes -> noms -> tables. Renvoie les métriques."""
+                    encodeur: embeddings.Encodeur, seuils: dict, version: str | None = None,
+                    declencheur: str = "pipeline", ecrire: bool = True) -> dict:
+    """Un run : fenêtre -> vecteurs (cache) -> groupes -> noms -> évaluation -> tables.
+
+    Le verdict est enregistré sur le run. Les thèmes ne sont écrits que si `ecrire` et si le
+    run n'est pas recalé. Renvoie les métriques, le verdict et ses raisons.
+    """
     fin = maintenant
     debut = fin - timedelta(hours=cfg["fenetre_heures"])
     articles = articles_fenetre(conn, debut, fin)
     conn.execute(
         "INSERT INTO runs (run_id, fenetre_debut, fenetre_fin, nb_articles, hash_entree,"
-        " modele, modele_version, params) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
+        " modele, modele_version, params, version, declencheur, seuils)"
+        " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
         (run_id, debut, fin, len(articles), hash_entree(articles), encodeur.modele,
-         encodeur.version, json.dumps(cfg)),
+         encodeur.version, json.dumps(cfg), version, declencheur, json.dumps(seuils)),
     )
     try:
         ids = [a["id"] for a in articles]
         vecteurs, nouveaux = embeddings.vectoriser(
             articles, encodeur.encoder, embeddings.charger_cache(conn, ids, encodeur.modele))
         embeddings.sauver_cache(conn, nouveaux, encodeur.modele)
-        groupes = regrouper(vecteurs, cfg["regroupement"])
-        etiquettes = selectionner(groupes, [a.get("rubrique") or "" for a in articles],
-                                  cfg["selection"])
-        mots = nommer([embeddings.texte(a) for a in articles], etiquettes, mots_vides(),
-                      cfg["nommage"]["nb_mots_cles"])
-        # Métriques sur les thèmes du jour seulement (faits divers et autres = hors thèmes).
-        m = metriques(vecteurs, np.where(etiquettes == FAITS_DIVERS, BRUIT, etiquettes)) | {
-            "groupes_trouves": len(set(groupes.tolist()) - {BRUIT}),
-            "part_faits_divers": round(float((etiquettes == FAITS_DIVERS).mean()), 3)
-            if len(etiquettes) else 0.0,
-            "vecteurs_calcules": len(nouveaux)}
+        etiquettes, mots, m = calculer(articles, vecteurs, cfg)
+        m["vecteurs_calcules"] = len(nouveaux)
+        # La dérive se juge sur l'historique du pipeline seulement (pas en CI ni au déploiement).
+        avant = (evaluation.precedents(conn, fin, seuils["derive"]["runs_consecutifs"] - 1)
+                 if declencheur == "pipeline" else [])
+        verdict, raisons = evaluation.juger(m, seuils, avant)
         with conn.transaction(), conn.cursor() as cur:
-            cur.executemany(
-                "INSERT INTO themes (run_id, numero, nom, mots_cles, taille)"
-                " VALUES (%s, %s, %s, %s, %s)",
-                [(run_id, g, "faits divers" if g == FAITS_DIVERS
-                  else " · ".join(mc[: cfg["nommage"]["nb_mots_nom"]]), mc,
-                  int((etiquettes == g).sum())) for g, mc in mots.items()],
-            )
-            cur.executemany(
-                "INSERT INTO articles_themes (run_id, article_id, numero) VALUES (%s, %s, %s)",
-                [(run_id, i, None if e == BRUIT else int(e))
-                 for i, e in zip(ids, etiquettes, strict=True)],
-            )
+            if ecrire and verdict != evaluation.RECALE:
+                cur.executemany(
+                    "INSERT INTO themes (run_id, numero, nom, mots_cles, taille)"
+                    " VALUES (%s, %s, %s, %s, %s)",
+                    [(run_id, g, "faits divers" if g == FAITS_DIVERS
+                      else " · ".join(mc[: cfg["nommage"]["nb_mots_nom"]]), mc,
+                      int((etiquettes == g).sum())) for g, mc in mots.items()],
+                )
+                cur.executemany(
+                    "INSERT INTO articles_themes (run_id, article_id, numero) VALUES (%s, %s, %s)",
+                    [(run_id, i, None if e == BRUIT else int(e))
+                     for i, e in zip(ids, etiquettes, strict=True)],
+                )
             cur.execute(
-                "UPDATE runs SET statut = 'ok', termine_le = now(), metriques = %s"
-                " WHERE run_id = %s", (json.dumps(m), run_id),
+                "UPDATE runs SET statut = 'ok', termine_le = now(), metriques = %s,"
+                " verdict = %s, raisons = %s WHERE run_id = %s",
+                (json.dumps(m), verdict, raisons, run_id),
             )
-        return m
+        return m | {"nb_articles": len(articles), "verdict": verdict, "raisons": raisons}
     except Exception:
         conn.execute("UPDATE runs SET statut = 'echec', termine_le = now() WHERE run_id = %s",
                      (run_id,))

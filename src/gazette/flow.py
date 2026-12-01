@@ -8,7 +8,17 @@ from prefect import flow, get_run_logger, task
 from prefect.artifacts import create_markdown_artifact
 from prefect.runtime import flow_run
 
-from gazette import alerte, controles, embeddings, etat, nettoyage, rapport, themes
+from gazette import (
+    alerte,
+    controles,
+    embeddings,
+    etat,
+    evaluation,
+    nettoyage,
+    rapport,
+    registre,
+    themes,
+)
 from gazette.bronze import Telechargement, fetch_feed
 from gazette.brut import RACINE, ecrire_items
 from gazette.collecte import parse_feed
@@ -109,16 +119,29 @@ def controler() -> list[str]:
 
 @flow(name="themes")
 def regrouper_themes() -> dict:
-    """Thèmes des dernières 24 h ; le run (données, paramètres, métriques) est tracé dans runs."""
-    cfg = themes.charger_config()
-    encodeur = embeddings.Encodeur(cfg["embeddings"]["modele"], cfg["embeddings"]["dossier_modeles"])
+    """Thèmes des dernières 24 h avec la version en service (registre), puis évaluation.
+
+    Verdict sur le run : recale (thèmes en base inchangés), revue (dérive) ou ok.
+    """
+    logger = get_run_logger()
+    seuils = evaluation.charger_seuils()
     with etat.connexion() as conn:
-        m = themes.produire_themes(conn, str(flow_run.id), datetime.now(UTC), cfg, encodeur)
+        version, cfg = registre.en_service(conn)  # plus de paramètres lus dans le fichier
+        encodeur = embeddings.Encodeur(cfg["embeddings"]["modele"],
+                                       cfg["embeddings"]["dossier_modeles"])
+        m = themes.produire_themes(conn, str(flow_run.id), datetime.now(UTC), cfg, encodeur,
+                                   seuils, version=version)
         lignes = themes.themes_du_run(conn, str(flow_run.id))
+    m["version"] = version
     create_markdown_artifact(key="themes-du-jour",
                              markdown=themes.resume_markdown(str(flow_run.id), m, lignes),
-                             description="Thèmes des dernières 24 h et métriques du run")
-    get_run_logger().info("themes run_id=%s %s", flow_run.id, json.dumps(m))
+                             description="Thèmes des dernières 24 h, verdict et métriques du run")
+    logger.info("themes run_id=%s %s", flow_run.id, json.dumps(m, ensure_ascii=False))
+    if m["verdict"] != evaluation.OK:
+        texte = f"thèmes {m['verdict']} (run {flow_run.id}) : {' ; '.join(m['raisons'])}"
+        (logger.error if m["verdict"] == evaluation.RECALE else logger.warning)(texte)
+        if not alerte.envoyer([texte]):
+            logger.warning("alerte Discord non envoyée : DISCORD_WEBHOOK_URL absent")
     return m
 
 

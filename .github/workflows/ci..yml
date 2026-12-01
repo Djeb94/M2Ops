@@ -12,6 +12,36 @@ jobs:
       - name: Lint + tests (dans l'image de test)
         run: ./bin/test
 
+  # Une PR qui change le modèle ou ses seuils est évaluée sur les articles du moment :
+  # base jetable, un passage de collecte, nettoyage, regroupement, garde-fous.
+  # Recalé = CI rouge = pas de merge = pas de promotion.
+  evaluation:
+    needs: test
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: gazette
+          POSTGRES_PASSWORD: gazette_ci
+          POSTGRES_DB: gazette
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U gazette" --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Image (config de la PR)
+        run: docker build --target runtime -t gazette:ci .
+      - name: Collecte, nettoyage, regroupement, évaluation
+        run: |
+          set -o pipefail
+          docker run --rm --network host \
+            -e DATABASE_URL=postgresql://gazette:gazette_ci@localhost:5432/gazette \
+            gazette:ci python -m gazette.evaluation ci | tee resultat.md
+      - name: Résumé
+        if: always()
+        run: cat resultat.md >> "$GITHUB_STEP_SUMMARY" || true
+
   image:
     needs: test
     if: github.event_name == 'push'
@@ -30,6 +60,6 @@ jobs:
         run: |
           IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}"
           TAG="$(date -u +%Y%m%d%H%M%S)-${GITHUB_SHA::7}"
-          docker build --target runtime -t "$IMAGE:$TAG" .
+          docker build --target runtime --build-arg GIT_SHA="${GITHUB_SHA::7}" -t "$IMAGE:$TAG" .
           docker push "$IMAGE:$TAG"
           echo "Image publiée : $IMAGE:$TAG" >> "$GITHUB_STEP_SUMMARY"

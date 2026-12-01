@@ -28,8 +28,11 @@ services:
     build:
       context: .
       target: runtime
-    # Migrations d'abord (relançables sans risque), puis la planification.
-    command: ["sh", "-c", "python -m gazette.migrer && python -m gazette.planif"]
+      args:
+        GIT_SHA: ${GIT_SHA:-locale}   # GIT_SHA=$(git rev-parse --short HEAD) docker compose up -d --build
+    # Migrations, puis enregistrement/évaluation/promotion de la config de l'image (registre),
+    # puis la planification.
+    command: ["sh", "-c", "python -m gazette.migrer && python -m gazette.registre deployer && python -m gazette.planif"]
     restart: unless-stopped
     environment:
       PREFECT_API_URL: http://prefect:4200/api

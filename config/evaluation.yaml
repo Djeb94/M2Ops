@@ -1,0 +1,17 @@
+# Seuils d'évaluation du regroupement (TD 6), validés par l'équipe le 01/12/2026.
+# Calés sur les runs du 01/12 (silhouette 0,33-0,36 ; 10 thèmes ; 75 % hors thèmes).
+# Changer un seuil = une PR, comme un paramètre du modèle.
+
+garde_fous:                       # un seul franchi => verdict « recale » : les thèmes en base ne bougent pas
+  nb_themes_min: 5                # pas une édition avec 2 sujets
+  part_plus_gros_theme_max: 0.25  # pas un seul thème géant (part des articles de la fenêtre)
+  part_bruit_max: 0.80            # pas 80 % de bruit HDBSCAN
+  silhouette_min: 0.15            # thèmes du jour à peine séparés
+
+derive:                           # franchi sur N runs quotidiens de suite => verdict « revue »
+  silhouette_min: 0.25
+  part_hors_themes_max: 0.85
+  runs_consecutifs: 2
+
+relecture:
+  taille_echantillon: 10          # articles relus à la main par run

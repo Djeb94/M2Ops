@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Essai du registre sur une COPIE jetable de la base (la vraie n'est pas touchée) :
+# déploiement v1 -> déploiement v2 -> retour arrière -> retour à v2, puis le journal.
+# Prérequis : la pile tourne (docker compose up -d) et l'image de test est construite (./bin/test).
+set -euo pipefail
+cd "$(dirname "$0")/.."
+RESEAU=m2ops_default
+BASE=gazette-essai
+URL=postgresql://gazette:essai@$BASE:5432/gazette
+lancer() { docker run --rm --network "$RESEAU" -e DATABASE_URL="$URL" -e GIT_SHA=essai \
+             -v "$PWD/config:/essai:ro" gazette:test python -m "$@"; }
+
+docker rm -f "$BASE" >/dev/null 2>&1 || true
+docker run -d --name "$BASE" --network "$RESEAU" -e POSTGRES_USER=gazette \
+  -e POSTGRES_PASSWORD=essai -e POSTGRES_DB=gazette postgres:16 >/dev/null
+trap 'docker rm -f "$BASE" >/dev/null' EXIT
+until docker exec "$BASE" pg_isready -U gazette >/dev/null 2>&1; do sleep 1; done
+sleep 2
+
+echo "== copie des articles propres et des vecteurs"
+lancer gazette.migrer
+docker compose exec -T postgres pg_dump -U gazette --data-only -t sources -t articles_propres \
+  -t embeddings gazette | docker exec -i "$BASE" psql -q -U gazette -d gazette >/dev/null
+
+# v2 = v1 avec un paramètre changé (comme le ferait une PR).
+sed 's/min_cluster_size: 5 /min_cluster_size: 4 /' config/clustering.yaml > config/.essai-v2.yaml
+# v3 = 3 thèmes seulement : doit être recalée (garde-fou nb_themes_min 5).
+sed 's/nb_themes: 10 /nb_themes: 3 /' config/clustering.yaml > config/.essai-v3.yaml
+trap 'rm -f config/.essai-v2.yaml config/.essai-v3.yaml; docker rm -f "$BASE" >/dev/null' EXIT
+
+echo "== déploiement v1 (config actuelle)";  lancer gazette.registre deployer
+echo "== déploiement v2 (min_cluster_size 4)"; lancer gazette.registre deployer --config /essai/.essai-v2.yaml
+echo "== déploiement v3 (3 thèmes) : recalée"; lancer gazette.registre deployer --config /essai/.essai-v3.yaml
+lancer gazette.registre en-service | head -1
+echo "== redémarrage avec v2 : rien ne change"; lancer gazette.registre deployer --config /essai/.essai-v2.yaml
+echo "== retour arrière";                      lancer gazette.registre retour-arriere --par essai
+lancer gazette.registre en-service | head -1
+V2=$(docker exec "$BASE" psql -U gazette -d gazette -Atc \
+  "SELECT version FROM versions_modele WHERE statut = 'retiree' ORDER BY creee_le DESC LIMIT 1")
+echo "== retour à l'actuelle ($V2)";          lancer gazette.registre promouvoir "$V2" --par essai
+lancer gazette.registre en-service | head -1
+echo "== journal du registre";                lancer gazette.registre historique

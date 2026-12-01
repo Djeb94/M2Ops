@@ -104,9 +104,12 @@ def test_hash_independant_de_l_ordre_sensible_au_texte():
 def test_resume_markdown_pour_l_artefact():
     from gazette.themes import resume_markdown
 
-    m = {"nb_themes": 1, "taille_mediane": 3.0, "part_bruit": 0.25, "silhouette": None}
+    m = {"nb_themes": 1, "taille_mediane": 3.0, "part_hors_themes": 0.25, "part_bruit": 0.1,
+         "part_plus_gros_theme": 0.2, "silhouette": None, "version": "v1", "verdict": "recale",
+         "raisons": ["nb_themes 1 < 5"]}
     texte = resume_markdown("abc", m, [(3, "espagne · droite", ["espagne", "droite"])])
-    assert "hors thèmes 25%" in texte and texte.endswith("| 3 | espagne · droite | espagne, droite |")
+    assert "verdict **recale** (nb_themes 1 < 5)" in texte and "hors thèmes 25%" in texte
+    assert texte.endswith("| 3 | espagne · droite | espagne, droite |")
 
 
 SEL = {"nb_themes": 2, "faits_divers": {"rubrique_article": "faits[- ]divers",
@@ -135,3 +138,21 @@ def test_nommer_ecarte_les_mots_rares():
               "Grève des trains", "Grève à la SNCF"]
     noms = nommer(textes, np.array([0, 0, 0, 1, 1]), mots_vides(), 2)
     assert noms[0][0] == "noël" and "pandas" not in noms[0] and noms[1][0] == "grève"
+
+
+def test_calculer_metriques_completes():
+    from gazette.themes import calculer
+
+    cfg = charger_config()
+    cfg["regroupement"]["hdbscan"]["min_cluster_size"] = 3
+    v = blocs(np.random.default_rng(0))  # 3 groupes de 5 + 2 isolés
+    articles = [{"id": str(i), "titre": f"titre {i}", "resume": "", "rubrique": ""}
+                for i in range(len(v))]
+    etiquettes, mots, m = calculer(articles, v, cfg)
+    n = len(v)
+    assert m["nb_themes"] == 3 and m["groupes_trouves"] == 3
+    plus_gros = max(int((etiquettes == g).sum()) for g in (1, 2, 3))
+    assert m["part_plus_gros_theme"] == round(plus_gros / n, 3)
+    # Pas de faits divers ici : hors thèmes = bruit HDBSCAN.
+    assert m["part_bruit"] == m["part_hors_themes"] == round(int((etiquettes == -1).sum()) / n, 3)
+    assert m["part_faits_divers"] == 0.0 and set(mots) == {1, 2, 3}

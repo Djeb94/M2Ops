@@ -25,7 +25,9 @@ articles_propres (24 h) → embeddings (cache) → HDBSCAN → 10 plus gros + fa
 ## 2. Paramètres : `config/clustering.yaml`
 
 Tous les paramètres sont dans ce fichier ; chaque run en copie le contenu dans `runs.params`.
-Modifier un paramètre = un commit (versionné par git) + le run suivant le trace.
+Depuis le TD 6, le pipeline ne lit plus le fichier : il lit la version **en production** dans
+le registre (§8). Le fichier est la proposition ; le registre dit ce qui tourne. Modifier un
+paramètre = une PR, évaluée par la CI, promue au déploiement (§9).
 
 YAML imposé par le sujet ; pas de dépendance nouvelle (`pyyaml` est déjà installé avec Prefect).
 Le modèle est téléchargé **à la construction de l'image Docker** (`Dockerfile`), puis
@@ -41,21 +43,23 @@ quotidien puis le flow Prefect `themes` (`flow.regrouper_themes`).
 
 | Question | Où regarder |
 |---|---|
+| Quel verdict ? | `runs.verdict` (`ok`, `revue`, `recale`), `runs.raisons`, `runs.seuils` (copie de `config/evaluation.yaml`) ; `runs.version` = version du registre ; `runs.declencheur` (`pipeline`, `deploiement`, `ci`) |
 | Quels runs, avec quel statut ? | table `runs` (`statut` : `en_cours`, `ok`, `echec`) ; flow runs `themes` dans Prefect (http://localhost:4200) — `runs.run_id` = id du flow run Prefect |
 | Quelles données ? | `runs.fenetre_debut`, `fenetre_fin`, `nb_articles`, `hash_entree` (sha256 des id, titres, extraits triés par id : même hash = même entrée) |
 | Quel modèle ? | `runs.modele`, `runs.modele_version` (révision Hugging Face + version de fastembed) |
 | Quels paramètres ? | `runs.params` (copie de `config/clustering.yaml`) |
-| Quelles métriques ? | `runs.metriques` : `nb_themes`, `taille_mediane`, `part_bruit`, `silhouette` (cosinus, hors bruit ; `null` si moins de 2 thèmes), `vecteurs_calcules` (hors cache) |
+| Quelles métriques ? | `runs.metriques` : `nb_themes`, `taille_mediane`, `silhouette` (cosinus, sur les thèmes du jour ; `null` si moins de 2), `part_bruit` (bruit HDBSCAN), `part_hors_themes` (autres sujets + faits divers), `part_plus_gros_theme`, `part_faits_divers`, `groupes_trouves`, `vecteurs_calcules` (hors cache). Avant le TD 6, `part_bruit` voulait dire « hors thèmes » |
 | Quels résultats (artefacts) ? | `themes` (nom, mots-clés, taille) et `articles_themes` (un article → un thème, `numero` NULL = bruit), liés par `run_id` |
 | Vue rapide dans Prefect | onglet **Artifacts**, clé `themes-du-jour` : métriques + thèmes de chaque run (une version par run, historique conservé) |
 
-Les thèmes actuellement retenus sont ceux du dernier run `ok` :
+Les thèmes en service sont ceux du dernier run du pipeline qui n'a pas été recalé :
 
 ```sql
-SELECT t.nom, t.taille, t.mots_cles
+SELECT t.numero, t.nom, t.taille, t.mots_cles
 FROM themes t
-WHERE t.run_id = (SELECT run_id FROM runs WHERE statut = 'ok' ORDER BY termine_le DESC LIMIT 1)
-ORDER BY t.taille DESC;
+WHERE t.run_id = (SELECT run_id FROM runs WHERE declencheur = 'pipeline'
+                  AND verdict IN ('ok', 'revue') ORDER BY termine_le DESC LIMIT 1)
+ORDER BY t.numero = 0, t.taille DESC;
 ```
 
 Commandes (dans le conteneur Postgres) :
@@ -172,18 +176,118 @@ Canada, drones, risque nucléaire) avec quelques intrus, et son nom est mal choi
 ajouté aux mots vides après ce run. Contrepartie assumée : les 10 thèmes couvrent un quart
 des articles ; le reste est en « autres sujets » (surtout local, sujets isolés).
 
-## 6. Pour le TD 6 : relecture de deux journées
+## 6. Relecture de deux journées (TD 6)
 
 À remplir après relecture à la main des thèmes de deux journées : ce qui est bon, ce qui
 est absurde, une hypothèse sur pourquoi.
 
-## 7. Limites connues
+## 7. Évaluation automatique (TD 6)
+
+Après le regroupement, `evaluation.juger` compare les métriques aux seuils de
+`config/evaluation.yaml` (validés par l'équipe le 01/12/2026) et enregistre le verdict sur
+le run.
+
+| Verdict | Quand | Effet |
+|---|---|---|
+| `recale` | un **garde-fou** franchi : moins de 5 thèmes, un thème > 25 % des articles, bruit HDBSCAN > 80 %, silhouette < 0,15 | les thèmes en base ne bougent pas (rien n'est écrit) ; ERROR dans Prefect + alerte Discord |
+| `revue` | la **règle de dérive** franchie 2 runs quotidiens de suite : silhouette < 0,25 ou hors thèmes > 85 % | thèmes écrits, WARNING + alerte Discord : quelqu'un relit et décide (paramètre à changer par PR, ou retour arrière) |
+| `ok` | sinon (une alerte de dérive isolée est notée dans `raisons`) | thèmes écrits |
+
+La dérive compare au dernier run du pipeline de chacun des jours précédents
+(`evaluation.precedents`) ; elle n'est pas jugée en CI ni au déploiement (pas d'historique).
+
+**Ce qu'on mesure / ce qu'on ne mesure pas.** Les métriques internes disent si les groupes
+sont séparés, de taille raisonnable, et si le bruit reste borné ; elles ne disent pas si un
+thème a un sens pour un lecteur (« france · licences · canadien » a une silhouette correcte).
+D'où la relecture humaine d'un échantillon :
+
+```bash
+# 10 articles tirés au hasard (reproductible : même run = même échantillon)
+docker compose exec -T app python -m gazette.evaluation echantillon > docs/relectures/AAAA-MM-JJ.csv
+# remplir bien_place (oui / non) et commentaire, puis enregistrer :
+docker compose exec -T app python -m gazette.evaluation relecture --par leon < docs/relectures/AAAA-MM-JJ.csv
+```
+
+Résultat dans la table `relectures` (`run_id`, `article_id`, `bien_place`, `par_qui`) ; le
+CSV reste dans `docs/relectures/` (titres seulement, conforme au bornage).
+Premier échantillon : `docs/relectures/2026-12-01-d336d080.csv` (à remplir).
+
+## 8. Registre des versions
+
+Table `versions_modele` (migration 004) : `version` (sha256 court du contenu de
+`clustering.yaml`), `params`, `statut` (`candidat`, `production`, `retiree`, `recalee`),
+`run_id` (run d'évaluation au déploiement), `promue_le`, `par_qui`. Une seule version en
+`production` (index unique). Chaque action est tracée dans `registre_journal`.
+
+« Quelle version tourne ce matin et avec quels paramètres ? » :
+
+```sql
+SELECT version, promue_le, par_qui, params FROM versions_modele WHERE statut = 'production';
+```
+
+ou `docker compose exec app python -m gazette.registre en-service` ; l'historique :
+`python -m gazette.registre historique`.
+
+## 9. Circuit de promotion
+
+```
+PR (clustering.yaml ou evaluation.yaml)
+  → CI « test » : lint + tests
+  → CI « evaluation » : base jetable, 1 passage de collecte (12 flux), nettoyage,
+    regroupement avec la config de la PR, garde-fous → recalé = CI rouge = pas de merge
+  → merge sur main → CI « image » (tag <date>-<sha>)
+  → déploiement : GIT_SHA=$(git rev-parse --short HEAD) docker compose up -d --build app
+  → au démarrage, `registre deployer` : config de l'image nouvelle ? → « candidat »,
+    évaluée sur les vraies données des dernières 24 h → promue « production » (ou « recalee »,
+    la production ne change pas)
+  → le run de 7 h lit la version en production
+```
+
+Personne ne modifie la base à la main pour promouvoir : la promotion est la conséquence du
+merge, tracée dans le journal avec le commit de l'image (`par_qui = deploiement image <sha>`).
+Une version déjà connue n'est jamais re-promue au redémarrage : un retour arrière tient.
+
+**Limite de l'évaluation en CI** : un passage de collecte donne les articles présents dans
+les flux à ce moment-là (417 le 01/12 à 14 h 30), pas 24 h complètes ; d'où la seconde
+évaluation, sur les vraies 24 h, au déploiement. Chaque push sur une PR refait 12 requêtes
+aux sites (même collecteur, robots.txt respecté).
+
+## 10. Retour arrière
+
+```bash
+docker compose exec app python -m gazette.registre retour-arriere --par leon   # version précédente
+docker compose exec app python -m gazette.registre promouvoir <version> --par leon  # revenir à une version
+```
+
+Effet immédiat sur le run suivant (le pipeline lit le registre à chaque run), sans
+reconstruire l'image. Tracé dans `registre_journal` (`retour_arriere`, `retiree`, `promue`).
+
+**Testé le 01/12/2026** sur une copie de la base (`bin/essai-registre`, rejouable) :
+v1 `cc257fe85668` (config actuelle) promue, v2 `48ec8a5e9e12` (`min_cluster_size` 4) promue,
+v3 `eefbf3e1db98` (3 thèmes) **recalée** (« nb_themes 3 < 5 ») et production inchangée,
+redémarrage avec v2 sans effet, retour arrière v2 → v1, puis retour à v2. Journal obtenu :
+
+```
+cc257fe85668  candidat        deploiement image essai  config de l'image déployée
+cc257fe85668  promue          deploiement image essai  évaluée par le run … : ok
+48ec8a5e9e12  candidat        deploiement image essai  config de l'image déployée
+cc257fe85668  retiree         deploiement image essai  remplacée par 48ec8a5e9e12
+48ec8a5e9e12  promue          deploiement image essai  évaluée par le run … : ok
+48ec8a5e9e12  retiree         essai                    remplacée par cc257fe85668
+cc257fe85668  retour_arriere  essai                    retour depuis 48ec8a5e9e12
+cc257fe85668  retiree         essai                    remplacée par 48ec8a5e9e12
+48ec8a5e9e12  promue          essai
+```
+
+À refaire sur la vraie base après le merge (démonstration en séance).
+
+## 11. Limites connues
 
 - Le premier run a mis **9 min 38 s** pour vectoriser 944 articles (mesuré), bien plus que
   prévu ; cause non identifiée (CPU alloué à Docker Desktop ? construction d'image en
   parallèle ?). Les runs suivants ne vectorisent que les nouveaux articles (43 : 4 s).
 
-- La version du **code** n'est pas tracée dans `runs` (pas de sha git dans l'image) ; le
-  tag de l'image publiée par la CI (`<date>-<sha>`) permet de la retrouver.
+- La version du **code** n'est pas dans `runs` ; depuis le TD 6, le commit de l'image est
+  dans `registre_journal.par_qui` (variable `GIT_SHA` passée au build ; « locale » sinon).
 - Modifier `config/clustering.yaml` reconstruit la couche Docker du modèle (re-téléchargement).
 - Le cache `embeddings` n'est pas purgé : à aligner sur la rétention de `articles_propres` (1 an).

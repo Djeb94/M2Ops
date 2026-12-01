@@ -58,3 +58,18 @@ Dépôt : https://github.com/Djeb94/M2Ops.git
   classés mais 3 ou 4 thèmes fourre-tout (silhouette 0,08) ; HDBSCAN réglé pour ~10 groupes
   (65 à 80 % de bruit) ; hiérarchique (un groupe de 792 articles sur 901).
 - **Contrepartie** : les 10 thèmes couvrent environ un quart des articles.
+
+## 01/12/2026 : évaluation, registre, promotion (TD 6)
+
+- **Seuils** (`config/evaluation.yaml`) : proposés d'après les runs du 01/12, validés par
+  l'équipe tels quels. Garde-fous → `recale` ; dérive 2 jours de suite → `revue`.
+- **Registre** : tables `versions_modele` + `registre_journal` (migration 004, accord de
+  Léon le 01/12). Version = sha256 court du contenu de `clustering.yaml`. **Écarté** :
+  registre MLflow (un service de plus, comme au TD 5).
+- **Évaluation en CI** : idée de Léon, la CI recollecte (un passage, 12 flux) sur une base
+  jetable et évalue la config de la PR. **Écarté** : un instantané de vecteurs versionné
+  dans le dépôt (à rafraîchir à la main).
+- **Promotion** : au démarrage de l'app (`registre deployer`), la config de l'image est
+  évaluée sur les vraies 24 h puis promue ; une version déjà connue n'est pas re-promue
+  (le retour arrière tient au redémarrage).
+
