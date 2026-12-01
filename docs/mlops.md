@@ -7,7 +7,7 @@ quels paramètres, quel modèle, quelles métriques, quels résultats.
 ## 1. La chaîne
 
 ```
-articles_propres (24 h) → embeddings (cache) → HDBSCAN → nommage TF-IDF → themes + articles_themes
+articles_propres (24 h) → embeddings (cache) → k-means (10) → nommage TF-IDF → themes + articles_themes
                                                                           ↘ runs (traçage)
 ```
 
@@ -17,7 +17,7 @@ articles_propres (24 h) → embeddings (cache) → HDBSCAN → nommage TF-IDF �
 | Texte | `embeddings.texte` | titre + extrait (≤ 300 car.) | ce que l'on a le droit de stocker ; l'extrait précise un titre court |
 | Vecteurs | `embeddings.Encodeur` | `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` via `fastembed` (ONNX, CPU), 384 dimensions, normalisés | multilingue (français), léger (0,22 Go), gratuit, sans PyTorch ; écartés : API payante (clé, coût), PyTorch (image beaucoup plus lourde) |
 | Cache | table `embeddings` (`article_id`, `modele`) | un article n'est vectorisé qu'une fois par modèle | ne pas recalculer ; changer de modèle recalcule tout |
-| Regroupement | `themes.regrouper` | **HDBSCAN** (scikit-learn) | trouve seul le nombre de thèmes (il change chaque jour) et accepte le **bruit** (un fait divers isolé n'est pas un thème) ; écartés : k-means (k à deviner, chaque article forcé dans un groupe), BERTopic (toute la chaîne d'un bloc, plus dur à expliquer et à évaluer au TD 6) |
+| Regroupement | `themes.regrouper` | **k-means, 10 thèmes** (scikit-learn), graine fixe ; HDBSCAN reste disponible (`methode: hdbscan`) | demandé : une dizaine de thèmes larges pour l'édition, chaque article classé ; HDBSCAN donnait ~80 thèmes fins, et réglé pour ~10 thèmes il laissait 65 à 80 % des articles en bruit (mesures §5 bis) ; écartés : regroupement hiérarchique (un groupe fourre-tout), BERTopic (toute la chaîne d'un bloc) |
 | Nommage | `themes.nommer` | TF-IDF où un document = un groupe ; les mots les plus discriminants, sans mots vides (`config/mots_vides_fr.txt`) | v1 du sujet : explicable, sans LLM ni coût |
 
 ## 2. Paramètres : `config/clustering.yaml`
@@ -97,6 +97,33 @@ Les 12 plus gros :
 - 45 % des articles en bruit : à relire pour savoir si ce sont des sujets isolés (attendu)
   ou des thèmes manqués ;
 - certains noms sont peu parlants (« bassin · petit · marchand ») : à relire à la main.
+
+## 5 bis. Passage à 10 thèmes (01/12/2026)
+
+Objectif : une dizaine de thèmes larges au lieu de ~80. Mesuré sur la fenêtre de 24 h du
+01/12 (901 articles dont le vecteur était en cache, sans écrire en base) :
+
+| Méthode | Thèmes | Bruit | Silhouette |
+|---|---|---|---|
+| HDBSCAN `min_cluster_size` 3, `min_samples` 2 (avant) | 81 | 45,1 % | 0,334 |
+| HDBSCAN 15 / 2 | 10 | 65,6 % | 0,265 |
+| HDBSCAN 3 / 10 | 10 | 83,1 % | 0,515 |
+| HDBSCAN 20 / 2 | 9 | 67,6 % | 0,279 |
+| **k-means k = 10** (graine 0) | 10 | 0 % | 0,091 |
+| k-means k = 10 (graine 1) | 10 | 0 % | 0,090 |
+| hiérarchique ward, 10 groupes | 10 | 0 % | 0,044 |
+| hiérarchique average cosinus, 10 groupes | 10 | 0 % | 0,004 (un groupe de 792) |
+
+Thèmes k-means (graine 0), taille · nom : 128 homme · mort · novembre ; 122 provence ·
+novembre · france ; 116 vih · femmes · france ; 112 présidentielle · lisnard · teddy ;
+101 noël · décembre · avent ; 97 club · ligue · finale ; 69 sarkozy · nicolas · libyen ;
+65 grève · décembre · salaires ; 52 guerre · russie · ukraine ; 39 espagne · législatives · droite.
+Avec la graine 1, les mêmes 10 thèmes à quelques dizaines d'articles près.
+
+À lire : la silhouette baisse (0,33 → 0,09) parce que des thèmes larges sont moins
+compacts, et chaque article est rangé quelque part, y compris les faits divers isolés.
+Certains groupes sont des fourre-tout (« homme · mort · novembre » = faits divers ;
+« provence · novembre · france » = presse régionale) : à vérifier à la relecture du TD 6.
 
 ## 6. Pour le TD 6 : relecture de deux journées
 

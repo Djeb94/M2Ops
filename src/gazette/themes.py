@@ -1,4 +1,4 @@
-"""Thèmes du jour : regroupement HDBSCAN, nommage par mots discriminants, run tracé en base.
+"""Thèmes du jour : regroupement k-means (ou HDBSCAN), nommage par mots discriminants, run tracé en base.
 
 Paramètres : config/clustering.yaml. Lancé par le pipeline (flow « themes », passage de 7 h).
 """
@@ -11,7 +11,7 @@ from pathlib import Path
 
 import numpy as np
 import yaml
-from sklearn.cluster import HDBSCAN
+from sklearn.cluster import HDBSCAN, KMeans
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics import silhouette_score
 
@@ -20,7 +20,7 @@ from gazette import embeddings
 RACINE = Path(__file__).resolve().parents[2]  # /app dans l'image Docker
 CONFIG = RACINE / "config" / "clustering.yaml"
 MOTS_VIDES = RACINE / "config" / "mots_vides_fr.txt"
-BRUIT = -1  # étiquette HDBSCAN d'un article rattaché à aucun groupe
+BRUIT = -1  # article rattaché à aucun groupe (HDBSCAN seulement ; k-means n'en a pas)
 
 
 def charger_config(chemin: Path = CONFIG) -> dict:
@@ -41,11 +41,21 @@ def hash_entree(articles: list[dict]) -> str:
     return h.hexdigest()
 
 
-def regrouper(vecteurs: np.ndarray, params: dict) -> np.ndarray:
-    """Étiquette de groupe par article, BRUIT (-1) si rattaché à aucun."""
-    if len(vecteurs) < params["min_cluster_size"]:
-        return np.full(len(vecteurs), BRUIT)
-    return HDBSCAN(copy=True, **params).fit_predict(vecteurs)  # copy : vecteurs non modifiés
+def regrouper(vecteurs: np.ndarray, cfg: dict) -> np.ndarray:
+    """Étiquette de groupe par article, selon cfg["methode"] (kmeans ou hdbscan)."""
+    methode = cfg["methode"]
+    params = cfg[methode]
+    if methode == "kmeans":
+        # Nombre de thèmes fixé (10) ; random_state fixe : même entrée -> mêmes thèmes.
+        k = min(params["n_clusters"], len(vecteurs))
+        if k == 0:
+            return np.full(0, BRUIT)
+        return KMeans(**(params | {"n_clusters": k})).fit_predict(vecteurs)
+    if methode == "hdbscan":
+        if len(vecteurs) < params["min_cluster_size"]:
+            return np.full(len(vecteurs), BRUIT)
+        return HDBSCAN(copy=True, **params).fit_predict(vecteurs)  # copy : vecteurs non modifiés
+    raise ValueError(f"méthode de regroupement inconnue : {methode}")
 
 
 def metriques(vecteurs: np.ndarray, etiquettes: np.ndarray) -> dict:
@@ -121,7 +131,7 @@ def produire_themes(conn, run_id: str, maintenant: datetime, cfg: dict,
         vecteurs, nouveaux = embeddings.vectoriser(
             articles, encodeur.encoder, embeddings.charger_cache(conn, ids, encodeur.modele))
         embeddings.sauver_cache(conn, nouveaux, encodeur.modele)
-        etiquettes = regrouper(vecteurs, cfg["hdbscan"])
+        etiquettes = regrouper(vecteurs, cfg["regroupement"])
         mots = nommer([embeddings.texte(a) for a in articles], etiquettes, mots_vides(),
                       cfg["nommage"]["nb_mots_cles"])
         m = metriques(vecteurs, etiquettes) | {"vecteurs_calcules": len(nouveaux)}

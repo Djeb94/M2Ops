@@ -5,10 +5,17 @@ embeddings:
   modele: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
   dossier_modeles: /app/modeles   # modèle téléchargé à la construction de l'image
 
-hdbscan:
-  min_cluster_size: 3         # un thème = au moins 3 articles
-  min_samples: 2              # plus haut = plus d'articles classés en bruit
-  metric: euclidean           # sur vecteurs normalisés : même ordre que le cosinus
+regroupement:
+  methode: kmeans             # kmeans : 10 thèmes larges, chaque article classé (01/12)
+                              # hdbscan : thèmes fins (~80/jour) + bruit, gardé pour comparer
+  kmeans:
+    n_clusters: 10            # nombre de thèmes du jour
+    n_init: 10                # 10 initialisations, la meilleure est gardée
+    random_state: 0           # graine fixe : même entrée -> mêmes thèmes (reproductible)
+  hdbscan:
+    min_cluster_size: 3       # un thème = au moins 3 articles
+    min_samples: 2            # plus haut = plus d'articles classés en bruit
+    metric: euclidean         # sur vecteurs normalisés : même ordre que le cosinus
 
 nommage:
   nb_mots_cles: 5             # mots les plus discriminants gardés par thème

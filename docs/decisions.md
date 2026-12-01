@@ -39,9 +39,19 @@ Dépôt : https://github.com/Djeb94/M2Ops.git
 - **Embeddings** : `paraphrase-multilingual-MiniLM-L12-v2` via `fastembed` (ONNX, CPU),
   téléchargé à la construction de l'image. **Écartés** : API d'embeddings (clé, coût) ;
   sentence-transformers + PyTorch (image beaucoup plus lourde).
-- **Regroupement** : HDBSCAN (nombre de thèmes trouvé seul, bruit accepté). **Écartés** :
+- **Regroupement** (remplacé le 01/12 par k-means, voir plus bas) : HDBSCAN (nombre de thèmes trouvé seul, bruit accepté). **Écartés** :
   k-means (k à fixer chaque jour, pas de bruit) ; BERTopic (chaîne complète, moins explicable).
 - **Nommage** : TF-IDF par groupe, mots vides français. **Écarté** : LLM (coût, non requis).
 - **Traçage** : table `runs` en Postgres (migration 003, accord de Léon le 01/12).
   **Écarté** : MLflow (un service de plus à faire tourner).
 - **Paramètres** : `config/clustering.yaml` (YAML imposé par le TD ; `pyyaml` déjà présent).
+
+## 01/12/2026 : 10 thèmes par jour (k-means)
+
+- **Regroupement** : k-means, k = 10, `random_state` 0 (remplace HDBSCAN comme méthode par
+  défaut ; HDBSCAN reste dans `config/clustering.yaml`, `methode: hdbscan`). Demandé par
+  Léon : une dizaine de thèmes larges. Mesures dans `docs/mlops.md` §5 bis.
+- **Pourquoi pas HDBSCAN réglé plus large** : pour ~10 thèmes il met 65 à 80 % des articles
+  en bruit ; k-means classe tous les articles, au prix d'une silhouette plus basse (0,09).
+- **Écarté** : regroupement hiérarchique (moyenne cosinus : un groupe de 792 articles sur
+  901 ; ward : silhouette 0,04).

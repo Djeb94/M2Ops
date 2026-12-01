@@ -1,6 +1,7 @@
 """Regroupement, nommage, métriques et empreinte : sans base ni modèle."""
 
 import numpy as np
+import pytest
 
 from gazette.themes import (
     BRUIT,
@@ -25,16 +26,44 @@ def blocs(rng):
 def test_config_complete():
     cfg = charger_config()
     assert cfg["fenetre_heures"] == 24
-    assert {"min_cluster_size", "min_samples", "metric"} <= set(cfg["hdbscan"])
+    r = cfg["regroupement"]
+    assert r["methode"] == "kmeans" and r["kmeans"]["n_clusters"] == 10
+    assert {"min_cluster_size", "min_samples", "metric"} <= set(r["hdbscan"])
 
 
-def test_trois_groupes_trouves_sans_donner_leur_nombre():
-    etiquettes = regrouper(blocs(np.random.default_rng(0)), charger_config()["hdbscan"])
+def _cfg(methode: str, **params) -> dict:
+    return {"methode": methode, methode: params}
+
+
+def test_kmeans_nombre_de_themes_fixe_sans_bruit_et_reproductible():
+    v = blocs(np.random.default_rng(0))
+    cfg = _cfg("kmeans", n_clusters=3, n_init=10, random_state=0)
+    etiquettes = regrouper(v, cfg)
+    assert len(set(etiquettes.tolist())) == 3 and BRUIT not in etiquettes
+    assert [len(set(etiquettes[i:i + 5].tolist())) for i in (0, 5, 10)] == [1, 1, 1]
+    assert regrouper(v, cfg).tolist() == etiquettes.tolist()
+
+
+def test_kmeans_moins_d_articles_que_de_themes():
+    cfg = _cfg("kmeans", n_clusters=10, n_init=1, random_state=0)
+    assert len(regrouper(np.eye(4), cfg)) == 4
+    assert len(regrouper(np.empty((0, 4)), cfg)) == 0
+
+
+def test_hdbscan_trois_groupes_trouves_sans_donner_leur_nombre():
+    hd = charger_config()["regroupement"]["hdbscan"]
+    etiquettes = regrouper(blocs(np.random.default_rng(0)), _cfg("hdbscan", **hd))
     assert len(set(etiquettes[:15].tolist()) - {BRUIT}) == 3
 
 
-def test_trop_peu_d_articles_tout_en_bruit():
-    assert regrouper(np.ones((2, 4)), {"min_cluster_size": 3}).tolist() == [BRUIT, BRUIT]
+def test_hdbscan_trop_peu_d_articles_tout_en_bruit():
+    cfg = _cfg("hdbscan", min_cluster_size=3)
+    assert regrouper(np.ones((2, 4)), cfg).tolist() == [BRUIT, BRUIT]
+
+
+def test_methode_inconnue():
+    with pytest.raises(ValueError):
+        regrouper(np.eye(3), {"methode": "dbscan", "dbscan": {}})
 
 
 def test_metriques():
