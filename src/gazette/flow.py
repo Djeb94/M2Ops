@@ -1,4 +1,5 @@
 """Flows Prefect : collecte des sources actives -> articles_bruts/, puis nettoyage -> base."""
+import json
 import time
 from collections import Counter
 from datetime import UTC, datetime
@@ -6,7 +7,7 @@ from datetime import UTC, datetime
 from prefect import flow, get_run_logger, task
 from prefect.runtime import flow_run
 
-from gazette import alerte, controles, etat, nettoyage, rapport
+from gazette import alerte, controles, embeddings, etat, nettoyage, rapport, themes
 from gazette.bronze import Telechargement, fetch_feed
 from gazette.brut import RACINE, ecrire_items
 from gazette.collecte import parse_feed
@@ -96,6 +97,17 @@ def controler() -> list[str]:
     return trouvees
 
 
+@flow(name="themes")
+def regrouper_themes() -> dict:
+    """Thèmes des dernières 24 h ; le run (données, paramètres, métriques) est tracé dans runs."""
+    cfg = themes.charger_config()
+    encodeur = embeddings.Encodeur(cfg["embeddings"]["modele"], cfg["embeddings"]["dossier_modeles"])
+    with etat.connexion() as conn:
+        m = themes.produire_themes(conn, str(flow_run.id), datetime.now(UTC), cfg, encodeur)
+    get_run_logger().info("themes run_id=%s %s", flow_run.id, json.dumps(m))
+    return m
+
+
 @flow(name="collecte-toutes-sources")
 def collecte_toutes() -> dict[str, dict]:
     """Sources actives et éveillées. Une source en échec n'empêche pas les autres."""
@@ -122,6 +134,7 @@ def collecte_toutes() -> dict[str, dict]:
     controler()
     if rapport.est_passage_de_7h(datetime.now(UTC)):
         rapport_quotidien()
+        regrouper_themes()  # après le nettoyage, une fois par jour
     if echecs:
         # Le flow passe en Failed (visible dans Prefect) mais les autres sources sont écrites.
         raise RuntimeError(f"Sources en échec : {', '.join(echecs)}")

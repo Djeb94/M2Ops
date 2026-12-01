@@ -1,0 +1,16 @@
+# Mots vides pour le nommage des thèmes : mots trop fréquents pour décrire un sujet.
+# Un mot par espace ou par ligne ; les mots de moins de 3 lettres sont déjà ignorés.
+# Grammaire
+les des une aux par pour sur dans avec sans sous entre vers chez contre depuis pendant avant après
+qui que quoi dont où quand comme mais donc car ainsi alors aussi encore toujours jamais déjà plus moins
+très trop tout tous toute toutes autre autres même mêmes chaque quelque quelques plusieurs certains
+son sa ses leur leurs notre nos votre vos mon mes ton tes cette ces cet celui celle ceux celles
+elle elles ils lui eux nous vous on est sont été être était étaient sera seront serait ont avait avaient
+aura auront fait faire faut peut peuvent doit doivent veut va vont vient devant
+pas non oui ici là cela ceci ça rien personne
+une un des du de la le et ou en au
+# Titres de presse
+selon après direct vidéo video photos photo infographie info infos ce qu il faut savoir retenir
+comment pourquoi quoi quel quelle quels quelles ans année années jour jours semaine lundi mardi
+mercredi jeudi vendredi samedi dimanche heure heures hier demain aujourd hui mois fois   # « aujourd’hui » est découpé en deux
+nouveau nouvelle nouveaux nouvelles premier première grand grande grands grandes deux trois
