@@ -1,14 +1,16 @@
 """Flows Prefect : collecte des sources actives -> articles_bruts/, puis nettoyage -> base."""
 import time
 from collections import Counter
+from datetime import UTC, datetime
 
 from prefect import flow, get_run_logger, task
 from prefect.runtime import flow_run
 
-from gazette import etat, nettoyage
+from gazette import etat, nettoyage, rapport
 from gazette.bronze import Telechargement, fetch_feed
 from gazette.brut import RACINE, ecrire_items
 from gazette.collecte import parse_feed
+from gazette.comptage import tableau
 from gazette.regles import regles_actives
 from gazette.sources import charger_sources
 
@@ -70,6 +72,15 @@ def nettoyer_brut() -> dict:
     return {"lus": len(items), "propres": len(propres), **par_regle}
 
 
+@flow(name="rapport-quotidien")
+def rapport_quotidien() -> str:
+    """Gardés et rejetés en base sur 24 h, par source et par règle, dans le journal Prefect."""
+    with etat.connexion() as conn:
+        texte = tableau(rapport.compte_en_base(conn))
+    get_run_logger().info("rapport des dernières 24 h\n%s", texte)
+    return texte
+
+
 @flow(name="collecte-toutes-sources")
 def collecte_toutes() -> dict[str, dict]:
     """Sources actives et éveillées. Une source en échec n'empêche pas les autres."""
@@ -93,6 +104,8 @@ def collecte_toutes() -> dict[str, dict]:
                 logger.exception("source=%s échec %d/%d", s["slug"], n, etat.SEUIL_SOMMEIL)
                 echecs.append(s["slug"])
     nettoyer_brut()  # même si une source a échoué : les autres ont écrit du brut
+    if rapport.est_passage_de_7h(datetime.now(UTC)):
+        rapport_quotidien()
     if echecs:
         # Le flow passe en Failed (visible dans Prefect) mais les autres sources sont écrites.
         raise RuntimeError(f"Sources en échec : {', '.join(echecs)}")
