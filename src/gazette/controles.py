@@ -6,9 +6,10 @@ from gazette.comptage import par_source, taux_rejet
 
 SEUIL_TAUX_REJET = 0.8
 _ENCODAGE_CASSE = "Ã|â€"  # UTF-8 relu comme Latin-1 : « Ã© » pour « é », « â€™ » pour « ’ »
-# Une date n'est « future » qu'au-delà de cette marge (qualite.md §4) : le 02/12, 94 articles
-# en avance de 29 min au plus, probablement l'horloge de la VM Docker en retard après la veille.
-TOLERANCE_DATES_FUTURES_MIN = 60
+# Une date n'est « future » qu'au-delà de cette marge (qualite.md §4) : au-dessus des 29 min
+# de dérive mesurées le 02/12 (horloge de la VM Docker après la veille, probablement), en
+# dessous d'1 h pour qu'un flux à l'heure de Paris déclarée UTC (+1 h) reste détecté.
+TOLERANCE_DATES_FUTURES_MIN = 45
 
 
 def mesurer(conn, heures: int = 24) -> dict[str, int]:

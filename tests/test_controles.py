@@ -30,7 +30,8 @@ def test_dates_futures_avec_tolerance():
     controles.mesurer(conn, heures=24)
     assert "publie_le > now() + make_interval(mins => %s)" in conn.sql
     assert conn.params[2:] == (controles.TOLERANCE_DATES_FUTURES_MIN, 24)
-    assert controles.TOLERANCE_DATES_FUTURES_MIN > 29  # au-dessus de l'avance mesurée le 02/12
+    # Au-dessus de la dérive mesurée le 02/12 (29 min 35 s), en dessous d'une erreur de fuseau (+1 h).
+    assert 30 <= controles.TOLERANCE_DATES_FUTURES_MIN < 60
 
 
 def test_taux_de_rejet_strictement_au_dessus_de_80_pourcent():
