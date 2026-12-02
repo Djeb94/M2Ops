@@ -225,7 +225,7 @@ docker compose exec -T app python -m gazette.evaluation relecture --par leon < d
 
 Résultat dans la table `relectures` (`run_id`, `article_id`, `bien_place`, `par_qui`) ; le
 CSV reste dans `docs/relectures/` (titres seulement, conforme au bornage).
-Premier échantillon : `docs/relectures/2026-12-01-d336d080.csv` (à remplir).
+Premier échantillon : `docs/relectures/2026-12-01-d336d080.csv`, 9/10 bien placés, enregistré en base le 01/12 (voir §6).
 
 ## 8. Registre des versions
 
