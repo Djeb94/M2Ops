@@ -116,7 +116,7 @@ dernière création ; copie des journaux Prefect et de `pmset` faite par Léon l
   à 19 h 02, après le réveil.
 - **Vérification prévue** (03/12, juste après le réveil du Mac) : comparer `date -u` sur
   le Mac, `docker compose exec app date -u` et `SELECT now()` dans Postgres.
-- **Correctif proposé** : marge de 60 min dans le contrôle (au-dessus des 29 min mesurées),
-  documentée dans `qualite.md` §4 ; branche `fix/dates-futures-tolerance`. Sur les données
-  du 02/12, le contrôle passe de 94 articles à 0.
+- **Correctif proposé** : marge de 45 min dans le contrôle, au-dessus des 29 min mesurées
+  mais sous 1 h, pour qu'une erreur de fuseau (+1 h) reste visible ; documentée dans
+  `qualite.md` §4 ; PR #32. Sur les données du 02/12, le contrôle passe de 94 articles à 0.
 - **Statut** : ouvert, non traité le jour même.
