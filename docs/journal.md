@@ -2,8 +2,9 @@
 
 Incidents d'exploitation, du plus ancien au plus récent. Heures de Paris. Seuls des faits
 vérifiés (commit, journal Prefect, base, fichier) ; une hypothèse est écrite comme telle.
-Sources : historique git ; journaux Prefect, conservés depuis le 01/12 15 h 30 seulement ;
-journaux du conteneur `app`, conservés depuis sa dernière création.
+Sources : historique git ; journaux Prefect, conservés depuis le 01/12 vers 15 h seulement
+(voir « Perte de l'historique Prefect ») ; journaux du conteneur `app`, conservés depuis sa
+dernière création ; copie des journaux Prefect et de `pmset` faite par Léon le 01/12 à 10 h 07.
 
 ## 30/11/2026
 
@@ -29,6 +30,34 @@ journaux du conteneur `app`, conservés depuis sa dernière création.
   « mmap failed » le 01/12 vers 14 h) : ne pas lancer pytest hors Docker.
 
 ## 01/12/2026
+
+### 20minutes : échec DNS pendant la veille du matin
+
+- **Constat** (copie des journaux Prefect, 01/12 10 h 07) : flow `collecte-source` pour
+  20minutes, `NameResolutionError` sur `www.20minutes.fr` ; tentatives à 8 h 43 min 44 s,
+  9 h 02 min 22 s et 9 h 18 min 41 s, puis « Retries are exhausted ».
+- **Contexte** (copie de `pmset -g log`, même heure) : Sleep à 9 h 02 min 26 s (Maintenance
+  Sleep, sur batterie à 94 %), Sleep à 9 h 18 min 41 s, Wake à 9 h 22 min 54 s « due to lid ».
+- **Conclusion** : Mac en veille ; les tentatives ont eu lieu pendant de brefs réveils de
+  maintenance, sans réseau fiable. Pas une panne de 20minutes.
+- **Statut** : clos (même cause que la veille du soir et du 02/12).
+
+### Perte de l'historique Prefect
+
+- **Constat** : les runs du 30/11 et du 01/12 au matin, visibles dans Prefect le 01/12 vers
+  10 h, ont disparu ensuite. Le plus ancien run aujourd'hui en base Prefect date du 01/12
+  à 15 h 10.
+- **Cause** (vérifiée) : jusqu'au 01/12 12 h 20 (`34f0caa`), le service `prefect` n'avait
+  pas de volume ; sa base SQLite (`/root/.prefect/prefect.db`, chemin vérifié dans l'image
+  `prefecthq/prefect:3.9.5`) vivait dans le conteneur et disparaissait à chaque recréation.
+  `34f0caa` monte le volume nommé `prefect` sur `/root/.prefect` (volume créé à 12 h 18).
+- **Non établi** : la base actuelle a été créée à 15 h 05, alors que le volume existait
+  depuis 12 h 18 ; on ne sait pas ce qui l'a remise à zéro à 15 h 05.
+- **Vérification** (02/12 19 h 11) : `docker compose up -d --force-recreate prefect` →
+  844 runs avant, 844 après, plus ancien run inchangé ; l'app s'est reconnectée seule et
+  le déploiement `collecte-30min` est resté `READY`. La recréation du 01/12 à 15 h 57 avait
+  déjà conservé les runs.
+- **Statut** : clos.
 
 ### Mac en veille : runs gelés de 17 h au lendemain
 
@@ -79,8 +108,15 @@ journaux du conteneur `app`, conservés depuis sa dernière création.
   `publie_le` est postérieur à l'heure du contrôle), de 04 h 08 à 17 h 15, de 1 à 30
   articles (1 à 04 h 08, 18 à 15 h 30, 30 à 17 h 15). En base : 94 articles traités le
   02/12 ont `publie_le` après `traite_le`, sur les 12 sources, avec une avance de 1 s à
-  29 min 35 s.
-- **Hypothèse (non vérifiée)** : toutes les sources sont touchées, avec quelques minutes
-  d'avance : cela évoque l'horloge du conteneur en retard pendant la veille, plutôt qu'une
-  erreur des flux. Les horloges du Mac et des conteneurs étaient alignées le 02/12 à 19 h 02.
+  29 min 35 s. Uniquement le 02/12 : 0 sur 1 906 articles traités le 01/12 ; 0 au
+  contrôle refait à la main le 02/12 à 19 h 10.
+- **Hypothèse en cours de vérification** : l'horloge de la VM Docker en retard après la
+  veille du Mac (toutes les sources touchées, avance de quelques minutes à 29 min), plutôt
+  qu'une erreur des flux. Les horloges du Mac et des conteneurs étaient alignées le 02/12
+  à 19 h 02, après le réveil.
+- **Vérification prévue** (03/12, juste après le réveil du Mac) : comparer `date -u` sur
+  le Mac, `docker compose exec app date -u` et `SELECT now()` dans Postgres.
+- **Correctif proposé** : marge de 60 min dans le contrôle (au-dessus des 29 min mesurées),
+  documentée dans `qualite.md` §4 ; branche `fix/dates-futures-tolerance`. Sur les données
+  du 02/12, le contrôle passe de 94 articles à 0.
 - **Statut** : ouvert, non traité le jour même.
