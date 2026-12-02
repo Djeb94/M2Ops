@@ -26,6 +26,15 @@ def test_passage_de_7h_heure_de_paris():
     assert not est_passage_de_7h(datetime(2026, 12, 1, 6, 30, tzinfo=UTC))
 
 
+def test_passage_de_7h_juge_sur_l_heure_prevue_du_run():
+    """Le flow passe l'heure PRÉVUE (scheduled_start_time) : cas réels du 02/12, Mac en veille."""
+    prevu_7h00 = datetime(2026, 12, 2, 6, 0, tzinfo=UTC)    # legendary-lion, fini à 12 h 12
+    prevu_6h30 = datetime(2026, 12, 2, 5, 30, tzinfo=UTC)   # free-cockatrice, démarré à 7 h 02
+    assert est_passage_de_7h(prevu_7h00)
+    assert not est_passage_de_7h(prevu_6h30)
+    assert not est_passage_de_7h(datetime(2026, 12, 2, 11, 12, tzinfo=UTC))  # l'heure de fin
+
+
 def test_tableau_markdown_pour_l_artefact():
     from gazette.comptage import tableau_markdown
 
