@@ -59,8 +59,17 @@ heures. Un contrôle en échec écrit un `ERROR` dans Prefect et envoie une aler
 |---|---|---|---|
 | Aucun titre vide | 0 | 0 | 0 |
 | Aucun encodage cassé (`Ã`, `â€`) | 0 | 0 | 0 |
-| Aucune date dans le futur | 0 | 0 | 0 |
+| Aucune date dans le futur (marge 1 h, depuis le 02/12) | 0 | 0 | 0 |
 | Taux de rejet d'une source | ≤ 80 % | 4 % au plus (humanite), R01-R03 seules | 18 % au plus (leprogres, dont 13 copies EBRA en D01) |
+
+**Marge du contrôle « date dans le futur »** (proposée le 02/12, `TOLERANCE_DATES_FUTURES_MIN`
+dans `controles.py`) : un article n'est compté que si `publie_le` dépasse l'heure du
+contrôle de **plus de 60 min**. Le 02/12, 15 contrôles en échec ; en base, 94 articles des
+12 sources avaient `publie_le` après `traite_le`, de 1 s à **29 min 35 s** ; 0 le 01/12
+(1 906 articles). Cause probable, en cours de vérification : l'horloge de la VM Docker en
+retard après la veille du Mac (journal du 02/12). 60 min couvre ce décalage avec de la
+marge. Limite : un flux qui déclarerait l'heure de Paris comme heure UTC aurait 1 h
+d'avance (en hiver) ; ses articles frais (moins d'1 h) ne seraient plus détectés.
 
 **Rapport qualité** : artefact Prefect `rapport-qualite` (onglet Artifacts) mis à jour à
 **chaque nettoyage** (toutes les 30 min) : le bilan du passage + le tableau des 24 h
@@ -75,3 +84,4 @@ glissantes, une version par passage (historique conservé). Le passage de 7 h (f
 | 30/11/2026 | R02_video | désactivée (`regles.toml` : `false`) | mesure sur 680 items : 4 rejets, tous ladepeche, tous de vraies informations (rugby, fait divers) ; `normaliser` retire déjà le préfixe `VIDÉO.` du titre |
 | 01/12/2026 | R02_video | désactivation maintenue | sur 1 329 items, R02 aurait aussi écarté 1 item lemonde (format vidéo probable) ; 4 vraies infos perdues sur 680 |
 | 01/12/2026 | D02_doublon_approx | seuil 0,7 validé, comparaison limitée aux sources différentes | revue des 32 paires mesurées : 1 faux positif, 2 articles météo nicematin distincts (Jaccard 0,75) ; monter le seuil aurait perdu la paire Rima Hassan (0,722) ; D02 passe à 31 |
+| 02/12/2026 | contrôle dates futures | marge de 60 min | 94 articles en avance de 29 min au plus, toutes sources, le 02/12 seulement : décalage d'horloge probable, pas une erreur des flux (§4) |

@@ -14,6 +14,25 @@ def test_mesure_au_dessus_de_zero():
     assert anomalies({**OK, "dates_futures": 2}, Counter()) == ["dates_futures = 2 (seuil 0)"]
 
 
+def test_dates_futures_avec_tolerance():
+    """La requête compare publie_le à now() + la tolérance, pas à now() seul."""
+    from gazette import controles
+
+    class Conn:
+        def execute(self, sql, params):
+            self.sql, self.params = sql, params
+            return self
+
+        def fetchone(self):
+            return (0, 0, 0)
+
+    conn = Conn()
+    controles.mesurer(conn, heures=24)
+    assert "publie_le > now() + make_interval(mins => %s)" in conn.sql
+    assert conn.params[2:] == (controles.TOLERANCE_DATES_FUTURES_MIN, 24)
+    assert controles.TOLERANCE_DATES_FUTURES_MIN > 29  # au-dessus de l'avance mesurée le 02/12
+
+
 def test_taux_de_rejet_strictement_au_dessus_de_80_pourcent():
     compte = Counter({("a", "garde"): 2, ("a", "D01_doublon_exact"): 8,   # 80 % : toléré
                       ("b", "garde"): 1, ("b", "R01_gabarit"): 9})        # 90 % : alerte
