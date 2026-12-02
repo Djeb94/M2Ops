@@ -14,4 +14,4 @@ derive:                           # franchi sur N runs quotidiens de suite => ve
   runs_consecutifs: 2
 
 relecture:
-  taille_echantillon: 10          # articles relus à la main par run
+  par_groupe: 1                   # articles relus à la main par thème (faits divers compris), tirage stratifié

@@ -43,7 +43,7 @@ d'un jour sur l'autre), pas de résumé, pas de classement par importance édito
 | `part_bruit` | bruit HDBSCAN | ≤ 80 % (garde-fou) | non mesurée (TD 5)¹ |
 | `silhouette` | séparation des thèmes (cosinus) | ≥ 0,15 garde-fou ; < 0,25 = alerte de dérive | 0,362 |
 | `part_hors_themes` | autres sujets + faits divers | > 85 % = alerte de dérive | 74,8 % |
-| relecture humaine | articles bien placés sur 10 | pas de seuil (à fixer après quelques relectures) | 9/10 (01/12), 9/10 (02/12, run `08c6886d`) |
+| relecture humaine | un article par thème (11) depuis le 03/12 ; bien placés, et précision pondérée par la taille des thèmes | pas de seuil (à fixer après quelques relectures) | 9/10 (01/12), 9/10 (02/12, run `08c6886d`) ; pondérée 93,2 % et 91,0 % (4 groupes relus sur 11) |
 
 ¹ Métriques ajoutées au TD 6. Mesurées le 01/12 à 14 h 30 par l'évaluation CI en local
 (un passage de collecte, 405 articles dans la fenêtre) : plus gros thème 4,9 %, bruit 56,5 %,

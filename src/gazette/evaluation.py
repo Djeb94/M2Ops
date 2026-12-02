@@ -7,7 +7,7 @@ Seuils : config/evaluation.yaml. Verdict enregistré sur le run (runs.verdict, r
 
 Commandes (dans le conteneur app) :
     python -m gazette.evaluation ci                       # CI : collecte, nettoyage, évaluation
-    python -m gazette.evaluation echantillon [run_id]     # CSV de 10 articles à relire
+    python -m gazette.evaluation echantillon [run_id]     # CSV : 1 article par thème à relire
     python -m gazette.evaluation relecture --par NOM < fichier.csv
 """
 
@@ -88,10 +88,38 @@ def precedents(conn, fin: datetime, n: int) -> list[dict]:
     return [m for (m,) in lignes]
 
 
-def echantillon(lignes: list[tuple], taille: int, graine: str) -> list[tuple]:
-    """Échantillon reproductible (même run = même échantillon), trié par thème."""
-    tirage = random.Random(graine).sample(lignes, min(taille, len(lignes)))
+def echantillon(lignes: list[tuple], par_groupe: int, graine: str) -> list[tuple]:
+    """Tirage stratifié : `par_groupe` article(s) au hasard dans chaque groupe (ligne[1] =
+    numéro du thème, 0 = faits divers), trié par thème.
+
+    Reproductible : la graine d'un groupe est `graine:numéro`, donc même run = même
+    échantillon, et le tirage d'un groupe ne dépend pas des autres groupes. Décision du
+    02/12 (decisions.md) : le tirage uniforme donnait 11 faits divers sur 20 articles relus.
+    """
+    groupes: dict = {}
+    for ligne in sorted(lignes, key=lambda ligne: ligne[0]):
+        groupes.setdefault(ligne[1], []).append(ligne)
+    tirage = [ligne for numero, membres in groupes.items()
+              for ligne in random.Random(f"{graine}:{numero}").sample(
+                  membres, min(par_groupe, len(membres)))]
     return sorted(tirage, key=lambda ligne: (ligne[1] is None, ligne[1] or 0, ligne[0]))
+
+
+def precision_ponderee(jugements: list[tuple[int, bool]], tailles: dict[int, int]) -> float | None:
+    """Précision globale estimée : part de bien placés dans chaque groupe relu, pondérée par la
+    taille du groupe (articles du run). Les groupes sans relecture sont ignorés ; None si aucun.
+
+    Avec un article par groupe, un petit thème compte autant qu'un gros dans le tirage, mais
+    pas dans cette estimation : un faits divers mal placé pèse 83 articles, pas 1.
+    """
+    par_groupe: dict[int, list[bool]] = {}
+    for numero, bien in jugements:
+        if numero in tailles:
+            par_groupe.setdefault(numero, []).append(bien)
+    total = sum(tailles[n] for n in par_groupe)
+    if not total:
+        return None
+    return sum(tailles[n] * sum(b) / len(b) for n, b in par_groupe.items()) / total
 
 
 def lire_relecture(texte: str) -> list[dict]:
@@ -106,7 +134,7 @@ def lire_relecture(texte: str) -> list[dict]:
     return lignes
 
 
-def _echantillon_cli(conn, run_id: str | None, taille: int) -> str:
+def _echantillon_cli(conn, run_id: str | None, par_groupe: int) -> str:
     if run_id is None:
         run_id = conn.execute(
             "SELECT run_id FROM runs WHERE declencheur = 'pipeline' AND verdict IN ('ok', 'revue')"
@@ -120,7 +148,7 @@ def _echantillon_cli(conn, run_id: str | None, taille: int) -> str:
     sortie = io.StringIO()
     w = csv.writer(sortie, delimiter=";")
     w.writerow(["run_id", "article_id", "numero", "theme", "titre", "bien_place", "commentaire"])
-    for article_id, numero, theme, titre in echantillon(lignes, taille, run_id):
+    for article_id, numero, theme, titre in echantillon(lignes, par_groupe, run_id):
         w.writerow([run_id, article_id, numero, theme, titre, "", ""])
     return sortie.getvalue()
 
@@ -137,7 +165,15 @@ def _relecture_cli(conn, texte: str, par_qui: str) -> str:
                 (ligne["run_id"], ligne["article_id"], int(ligne["numero"]) if ligne["numero"]
                  else None, ligne["bien_place"], ligne.get("commentaire") or None, par_qui))
     bien = sum(ligne["bien_place"] for ligne in lignes)
-    return f"{len(lignes)} articles relus, {bien} bien placés"
+    texte = f"{len(lignes)} articles relus, {bien} bien placés"
+    for run_id in sorted({ligne["run_id"] for ligne in lignes}):
+        tailles = dict(conn.execute(
+            "SELECT numero, taille FROM themes WHERE run_id = %s", (run_id,)).fetchall())
+        p = precision_ponderee([(int(ligne["numero"]), ligne["bien_place"]) for ligne in lignes
+                                if ligne["run_id"] == run_id and ligne["numero"]], tailles)
+        if p is not None:
+            texte += f" ; run {run_id[:8]} : précision pondérée par la taille des thèmes {p:.0%}"
+    return texte
 
 
 def _ci() -> int:
@@ -200,7 +236,7 @@ if __name__ == "__main__":
 
     with etat.connexion() as conn:
         if args.commande == "echantillon":
-            taille = charger_seuils()["relecture"]["taille_echantillon"]
-            sys.stdout.write(_echantillon_cli(conn, args.run_id, taille))
+            par_groupe = charger_seuils()["relecture"]["par_groupe"]
+            sys.stdout.write(_echantillon_cli(conn, args.run_id, par_groupe))
         else:
             print(_relecture_cli(conn, sys.stdin.read(), args.par))

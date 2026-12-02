@@ -219,19 +219,21 @@ dont « nucléaires · réacteurs · huit », « cisjordanie · attaques · xiv 
 « artificielle · intelligence · européenne ». « 9/10 » mesure donc surtout les faits divers
 et les gros thèmes.
 
-**Proposition : tirage stratifié par thème.** Un article tiré au hasard dans **chaque**
-groupe (10 thèmes du jour + faits divers = 11 articles), toujours reproductible (graine =
-`run_id` + numéro du thème).
+**Décision du 02/12 : tirage stratifié par thème** (`decisions.md`). À partir du run du
+03/12, un article tiré au hasard dans **chaque** groupe (10 thèmes du jour + faits divers
+= 11 articles), reproductible (graine = `run_id` + numéro du thème ; le tirage d'un groupe
+ne dépend pas des autres).
 
-- Gain : chaque thème est relu chaque jour ; une erreur dans un petit thème (11 articles)
-  n'est plus noyée sous les gros.
-- Ce qu'on mesure change : « thèmes dont l'article tiré est bien placé, sur 11 » au lieu
-  d'une précision globale. Pour une précision globale, on pondérerait chaque thème par sa
-  taille.
-- Coût : 11 articles au lieu de 10. Le code change peu : `evaluation.echantillon` groupe
-  les lignes par `numero` puis tire un article par groupe ;
-  `relecture.taille_echantillon` (`config/evaluation.yaml`) devient « 1 par thème ».
-- Non décidé : à valider par l'équipe avant de le coder.
+- Gain : chaque thème est relu chaque jour ; une erreur dans un petit thème n'est plus
+  noyée sous les gros.
+- Deux chiffres après chaque relecture : « bien placés sur 11 » (un par thème) et la
+  **précision pondérée par la taille des thèmes** (`evaluation.precision_ponderee`) : dans
+  chaque groupe relu, la part de bien placés, pondérée par la taille du groupe dans le run.
+  Un faits divers mal placé pèse alors ses 83 articles, pas 1 sur 11.
+- Recalculée sur les relectures déjà faites (mesure du 02/12, lecture seule) : 93,2 % le
+  01/12 et 91,0 % le 02/12, contre 9/10 brut, mais sur 4 groupes relus sur 11 seulement.
+- Vérifié sur le run `08c6886d` : 11 articles, un par groupe (0 à 10), identiques d'un
+  tirage à l'autre.
 
 ## 7. Évaluation automatique (TD 6)
 
@@ -254,14 +256,15 @@ thème a un sens pour un lecteur (« france · licences · canadien » a une sil
 D'où la relecture humaine d'un échantillon :
 
 ```bash
-# 10 articles tirés au hasard (reproductible : même run = même échantillon)
+# un article par thème, faits divers compris (reproductible : même run = même échantillon)
 docker compose exec -T app python -m gazette.evaluation echantillon > docs/relectures/AAAA-MM-JJ.csv
 # remplir bien_place (oui / non) et commentaire, puis enregistrer :
 docker compose exec -T app python -m gazette.evaluation relecture --par leon < docs/relectures/AAAA-MM-JJ.csv
 ```
 
-Résultat dans la table `relectures` (`run_id`, `article_id`, `bien_place`, `par_qui`) ; le
-CSV reste dans `docs/relectures/` (titres seulement, conforme au bornage).
+Résultat dans la table `relectures` (`run_id`, `article_id`, `bien_place`, `par_qui`) ; la
+commande affiche aussi la précision pondérée par la taille des thèmes (§6). Le CSV reste dans
+`docs/relectures/` (titres seulement, conforme au bornage).
 Échantillons : `docs/relectures/2026-12-01-d336d080.csv` (9/10) et `docs/relectures/2026-12-02.csv` (9/10), enregistrés en base (voir §6).
 
 ## 8. Registre des versions

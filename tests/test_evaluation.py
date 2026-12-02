@@ -11,6 +11,7 @@ from gazette.evaluation import (
     echantillon,
     juger,
     lire_relecture,
+    precision_ponderee,
 )
 
 SEUILS = charger_seuils()
@@ -60,13 +61,38 @@ def test_vieux_run_sans_metrique_ne_declenche_rien():
     assert alertes_derive({"nb_themes": 80, "silhouette": None}, SEUILS["derive"]) == []
 
 
-def test_echantillon_reproductible_et_borne():
-    lignes = [(f"a{i}", i % 3 + 1, "t", "titre") for i in range(40)]
-    e = echantillon(lignes, 10, "run-1")
-    assert len(e) == 10 and e == echantillon(lignes, 10, "run-1")
-    assert e != echantillon(lignes, 10, "run-2")
-    assert [ligne[1] for ligne in e] == sorted(ligne[1] for ligne in e)
-    assert len(echantillon(lignes[:3], 10, "x")) == 3
+def test_echantillon_un_article_par_groupe():
+    # Comme le 02/12 : un gros groupe faits divers (0) et des petits thèmes.
+    lignes = ([(f"fd{i}", 0, "faits divers", "t") for i in range(83)]
+              + [(f"t{g}-{i}", g, "t", "t") for g in range(1, 11) for i in range(11 + g)])
+    e = echantillon(lignes, 1, "run-1")
+    assert [ligne[1] for ligne in e] == list(range(11))  # chaque groupe une fois, trié par thème
+
+
+def test_echantillon_reproductible():
+    lignes = [(f"a{i:02}", i % 3 + 1, "t", "titre") for i in range(60)]
+    e = echantillon(lignes, 2, "run-1")
+    assert len(e) == 6 and e == echantillon(lignes, 2, "run-1")
+    assert e == echantillon(list(reversed(lignes)), 2, "run-1")  # ordre d'entrée sans effet
+    assert e != echantillon(lignes, 2, "run-2")
+    assert len(echantillon(lignes[:3], 5, "x")) == 3  # groupe plus petit que demandé
+
+
+def test_tirage_d_un_groupe_independant_des_autres():
+    base = [(f"a{i}", 1, "t", "t") for i in range(20)] + [(f"b{i}", 2, "t", "t") for i in range(20)]
+    plus = base + [(f"c{i}", 3, "t", "t") for i in range(5)]
+    choix = {ligne[1]: ligne[0] for ligne in echantillon(base, 1, "r")}
+    assert {ligne[1]: ligne[0] for ligne in echantillon(plus, 1, "r") if ligne[1] < 3} == choix
+
+
+def test_precision_ponderee_par_la_taille():
+    tailles = {0: 83, 1: 36, 2: 19}
+    # Faits divers mal placé : pèse 83 articles sur 138, pas 1 sur 3.
+    assert precision_ponderee([(0, False), (1, True), (2, True)], tailles) == 55 / 138
+    # Plusieurs articles dans un groupe : part de bien placés dans le groupe.
+    assert precision_ponderee([(0, True), (0, False), (1, True)], tailles) == (83 * 0.5 + 36) / 119
+    assert precision_ponderee([(5, True)], tailles) is None  # groupe inconnu ignoré
+    assert precision_ponderee([], tailles) is None
 
 
 def test_relecture_lignes_remplies_seulement():
