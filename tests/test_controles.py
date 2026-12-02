@@ -26,7 +26,33 @@ def test_message_borne_a_la_limite_discord():
 
 def test_sans_url_pas_d_envoi(monkeypatch):
     monkeypatch.delenv("DISCORD_WEBHOOK_URL", raising=False)
-    assert alerte.envoyer(["titres_vides = 1 (seuil 0)"]) is False
+    assert alerte.envoyer(["titres_vides = 1 (seuil 0)"]) == "DISCORD_WEBHOOK_URL absent"
+
+
+def test_discord_injoignable_ni_exception_ni_url(monkeypatch):
+    """02/12 : Discord injoignable (Mac en veille) a fait échouer le flow, URL et token dans
+    le message d'erreur stocké par Prefect."""
+    url = "https://discord.example/api/webhooks/123/token-secret"
+
+    def echec(url, json, timeout):
+        raise alerte.requests.ConnectionError(f"Max retries exceeded with url: {url}")
+
+    monkeypatch.setattr(alerte.requests, "post", echec)
+    raison = alerte.envoyer(["x"], url=url)
+    assert raison == "Discord injoignable (ConnectionError)"
+    assert "token-secret" not in raison
+
+
+def test_discord_refuse_statut_http(monkeypatch):
+    class Reponse:
+        status_code = 404
+
+        def raise_for_status(self):
+            raise alerte.requests.HTTPError("404 for url: https://…/token", response=self)
+
+    monkeypatch.setattr(alerte.requests, "post", lambda url, json, timeout: Reponse())
+    assert alerte.envoyer(["x"], url="https://discord.example/hook") == \
+        "Discord injoignable (HTTPError, HTTP 404)"
 
 
 def test_envoi_au_webhook(monkeypatch):
@@ -38,6 +64,6 @@ def test_envoi_au_webhook(monkeypatch):
 
     monkeypatch.setattr(alerte.requests, "post",
                         lambda url, json, timeout: envois.append((url, json)) or Reponse())
-    assert alerte.envoyer(["dates_futures = 2 (seuil 0)"], url="https://discord.example/hook")
+    assert alerte.envoyer(["dates_futures = 2 (seuil 0)"], url="https://discord.example/hook") is None
     assert envois == [("https://discord.example/hook",
                        {"content": "La gazette : contrôles en échec\n- dates_futures = 2 (seuil 0)"})]

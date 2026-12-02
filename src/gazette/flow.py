@@ -110,8 +110,8 @@ def controler() -> list[str]:
         trouvees = controles.anomalies(controles.mesurer(conn), rapport.compte_en_base(conn))
     for a in trouvees:
         logger.error("contrôle en échec : %s", a)
-    if trouvees and not alerte.envoyer(trouvees):
-        logger.warning("alerte Discord non envoyée : DISCORD_WEBHOOK_URL absent")
+    if trouvees and (raison := alerte.envoyer(trouvees)):
+        logger.warning("alerte Discord non envoyée : %s", raison)
     if not trouvees:
         logger.info("contrôles OK")
     return trouvees
@@ -140,8 +140,8 @@ def regrouper_themes() -> dict:
     if m["verdict"] != evaluation.OK:
         texte = f"thèmes {m['verdict']} (run {flow_run.id}) : {' ; '.join(m['raisons'])}"
         (logger.error if m["verdict"] == evaluation.RECALE else logger.warning)(texte)
-        if not alerte.envoyer([texte]):
-            logger.warning("alerte Discord non envoyée : DISCORD_WEBHOOK_URL absent")
+        if raison := alerte.envoyer([texte]):
+            logger.warning("alerte Discord non envoyée : %s", raison)
     return m
 
 
@@ -169,7 +169,9 @@ def collecte_toutes() -> dict[str, dict]:
                 echecs.append(s["slug"])
     nettoyer_brut()  # même si une source a échoué : les autres ont écrit du brut
     controler()
-    if rapport.est_passage_de_7h(datetime.now(UTC)):
+    # Heure PRÉVUE du run, pas l'heure courante : le 02/12, Mac en veille, le run de 7 h a
+    # démarré à 7 h 02 et atteint cette ligne à 12 h 12 ; ni rapport ni thèmes ce jour-là.
+    if rapport.est_passage_de_7h(flow_run.scheduled_start_time):
         rapport_quotidien()
         regrouper_themes()  # après le nettoyage, une fois par jour
     if echecs:
