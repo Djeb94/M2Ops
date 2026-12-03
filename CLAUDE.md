@@ -25,9 +25,20 @@ Ne crée aucune migration sans demander : Gaël gère migrations/.
 - Lire le brut : `docker compose exec app ...` (le brut vit dans le volume `bruts`).
 - macOS : le projet est dans Documents (iCloud) ; ne pas lancer pytest hors Docker.
 
-## État au 30/11 (TD 4 en cours)
-Fait : 12 sources, état en base, sommeil après 3 échecs ; docs/qualite.md (règles
-observées) ; normalise.separer_prefixe ; regles.py R01-R03 ; migration 002.
-Reste : normaliser(item), regles.toml (activer/désactiver), comptage par règle,
-dédoublonnage D01/D02, tâche Prefect → articles_propres/rejets, rapport quotidien,
-contrôles + alerte Discord.
+## État au 03/12 (TD 7 en cours)
+Fait :
+- TD 4 : nettoyage complet. Règles R01-R06, regles.toml, D01/D02, articles_propres/rejets,
+  contrôles et alerte Discord, rapport qualité.
+- TD 5 : thèmes du jour (HDBSCAN, 10 thèmes plus les faits divers, noms TF-IDF), artefact
+  themes-du-jour.
+- TD 6 : évaluation (garde-fous, dérive, verdict), évaluation en CI, registre, promotion et
+  retour arrière. Relecture stratifiée (un article par thème) depuis le 03/12 : 27/31 bien
+  placés en 3 relectures ; le 03/12, 9/11, précision pondérée 90,0 %.
+- Exploitation : docs/journal.md (incidents du 30/11 au 02/12). Passage de 7 h fondé sur
+  l'heure prévue (validé le 03/12). Alerte Discord sans fuite du webhook. Marge de 45 min
+  sur dates_futures. Volume prefect. Réveil du Mac à 6 h 55.
+Ouvert :
+- dates_futures : hypothèse de l'horloge à revérifier après une nuit avec veille.
+- Seuil de relecture à fixer (fiche-modele.md).
+- Thèmes « présidentielle » en double à surveiller (mlops.md §6).
+- Hébergement toujours allumé (TD 9).
