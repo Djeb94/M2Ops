@@ -74,6 +74,19 @@ Dépôt : https://github.com/Djeb94/M2Ops.git
   (le retour arrière tient au redémarrage).
 
 
+## 02/12/2026 : ne jamais lancer `docker compose down -v`
+
+- **Règle** : `docker compose down` (sans `-v`) pour arrêter la pile ; **jamais
+  `docker compose down -v`**, qui supprime les volumes nommés du projet :
+  - `bruts` : le brut collecté (la seule copie, gardée 90 jours) ;
+  - `pgdata` : la base Postgres (sources, articles propres, rejets, runs, thèmes, registre) ;
+  - `prefect` : l'historique Prefect (runs, journaux, artefacts).
+- **Pourquoi** : rien de tout cela n'est dans le dépôt ni recalculable en entier (le brut
+  passé ne se recollecte pas). La perte de l'historique Prefect du 01/12 (journal) montre
+  ce que coûte un état perdu, même partiel.
+- **Pour recréer un service sans toucher aux données** : `docker compose up -d
+  --force-recreate <service>` (vérifié sur `prefect` le 02/12 : 844 runs avant et après).
+
 ## 02/12/2026 : relecture humaine par tirage stratifié
 
 - **Décision** (validée par Léon le 02/12) : l'échantillon de relecture tire **un article
