@@ -194,7 +194,44 @@ la main : l'article est-il bien placé dans son thème ? Fichiers dans `docs/rel
 - Limite : l'échantillon ne touche que 4 thèmes sur 11 (dont 5 articles sur 10 en faits
   divers, le plus gros groupe) ; dix articles ne disent rien des 7 autres thèmes.
 
-**Deuxième journée** : à faire après le run de 7 h du 02/12.
+**02/12/2026, run `08c6886d` : 9/10 bien placés** (`2026-12-02.csv`, relu par Léon). Run
+lancé à la main à 18 h 23 et non à 7 h (édition de 7 h ratée, voir `journal.md`) : fenêtre
+du 01/12 18 h au 02/12 18 h, 993 articles, verdict ok.
+
+- Bon : 5 des 6 articles « faits divers » en sont (procès, garde à vue, vols, élu suspendu) ;
+  les thèmes Noël (2 articles), Warren Buffett et Coupe de France (1 article chacun) sont nets.
+- Absurde : « Incendies dans les Bouches-du-Rhône : 800 000 personnes directement menacées,
+  les pompiers sensibilisent » est rangé dans « faits divers » ; c'est de la prévention des
+  risques.
+- Cause (vérifiée) : ce n'est pas le regroupement. La Provence publie l'article dans sa
+  rubrique « faits divers - justice premium », et la règle `rubrique_article`
+  (`config/clustering.yaml`) écarte en faits divers tout article dont la rubrique le dit.
+  On dépend du classement de la source.
+
+**Bilan des deux journées : 18/20 bien placés.** Les deux erreurs ont des causes
+différentes : un mot-clé partagé (« calendrier ») le 01/12, la rubrique de la source le 02/12.
+
+**Limite : l'échantillon n'est pas équilibré entre les thèmes.** Le tirage est uniforme sur
+les articles rangés dans un thème. Les faits divers pèsent 32 % de ces articles le 02/12
+(83 sur 257), mais ils font 5 puis 6 des 10 articles tirés, soit 11 sur 20. Chaque jour,
+seuls 4 groupes sur 11 ont été relus. Le 02/12, sept thèmes n'ont eu aucun article relu,
+dont « nucléaires · réacteurs · huit », « cisjordanie · attaques · xiv » et
+« artificielle · intelligence · européenne ». « 9/10 » mesure donc surtout les faits divers
+et les gros thèmes.
+
+**Proposition : tirage stratifié par thème.** Un article tiré au hasard dans **chaque**
+groupe (10 thèmes du jour + faits divers = 11 articles), toujours reproductible (graine =
+`run_id` + numéro du thème).
+
+- Gain : chaque thème est relu chaque jour ; une erreur dans un petit thème (11 articles)
+  n'est plus noyée sous les gros.
+- Ce qu'on mesure change : « thèmes dont l'article tiré est bien placé, sur 11 » au lieu
+  d'une précision globale. Pour une précision globale, on pondérerait chaque thème par sa
+  taille.
+- Coût : 11 articles au lieu de 10. Le code change peu : `evaluation.echantillon` groupe
+  les lignes par `numero` puis tire un article par groupe ;
+  `relecture.taille_echantillon` (`config/evaluation.yaml`) devient « 1 par thème ».
+- Non décidé : à valider par l'équipe avant de le coder.
 
 ## 7. Évaluation automatique (TD 6)
 
@@ -225,7 +262,7 @@ docker compose exec -T app python -m gazette.evaluation relecture --par leon < d
 
 Résultat dans la table `relectures` (`run_id`, `article_id`, `bien_place`, `par_qui`) ; le
 CSV reste dans `docs/relectures/` (titres seulement, conforme au bornage).
-Premier échantillon : `docs/relectures/2026-12-01-d336d080.csv`, 9/10 bien placés, enregistré en base le 01/12 (voir §6).
+Échantillons : `docs/relectures/2026-12-01-d336d080.csv` (9/10) et `docs/relectures/2026-12-02.csv` (9/10), enregistrés en base (voir §6).
 
 ## 8. Registre des versions
 
