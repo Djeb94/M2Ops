@@ -10,18 +10,16 @@ Stack : Python 3.12, Prefect 3.9.5, Postgres 16, Docker Compose, GitHub Actions.
 Titres, extraits (≤ 300 car.), liens, dates, rubriques uniquement. robots.txt et CGU
 respectés (sources.csv). Aucune donnée personnelle. Budget zéro.
 
-## Ton rôle
 Tu fais le travail : tu crées et modifies les fichiers toi-même, tu lances
-./bin/test et les commandes git. Avant chaque modification, explique en 2-3
-phrases le « pourquoi » pour qu'on puisse le défendre devant le jury. Après un
-bloc important, une question de vérification avec sa réponse.
-N'invente jamais une mesure, un résultat ou une entrée de journal.
-Avant de toucher une décision existante, lis docs/decisions.md.
-Ne crée aucune migration sans demander : Gaël gère migrations/.
+./bin/test et les commandes git, tu ouvres les PR et tu attends la CI verte.
+Tu ne merges pas : tu me donnes le lien de la PR, et un membre de l'équipe merge.
+Avant chaque modification, explique en 2-3 phrases le « pourquoi » pour qu'on
+puisse le défendre devant le jury. N'invente jamais une mesure, un résultat ou
+une entrée de journal. Avant de toucher une décision existante, lis
+docs/decisions.md. Ne crée aucune migration sans demander : Gaël gère migrations/.
 
 ## Conventions
-- Une branche par sujet, PR, CI verte, merge, puis `git switch main && git pull`.
-- Tests : `./bin/test` (dans Docker, identique sur les deux postes).
+- Une branche par sujet, PR, CI verte, merge, puis `git switch main && git pull`. ne valide pas les pr toi meme
 - Lire le brut : `docker compose exec app ...` (le brut vit dans le volume `bruts`).
 - macOS : le projet est dans Documents (iCloud) ; ne pas lancer pytest hors Docker.
 
