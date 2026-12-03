@@ -1,0 +1,12 @@
+run_id;article_id;numero;theme;titre;bien_place;commentaire
+8766a5e1-fcbd-4a6d-ae53-417d40dad536;78df34ba8caef623;0;faits divers;Mordu au pénis par le chien de son voisin, il réclame 20 000 euros, la justice lui refuse;oui;
+8766a5e1-fcbd-4a6d-ae53-417d40dad536;dc5946dd4d0abb3b;1;ukraine · guerre · kiev;Victime de vandalisme, une galerie d’art ukrainienne d’Helsinki s’estime visée pour son engagement contre la Russie;oui;
+8766a5e1-fcbd-4a6d-ae53-417d40dad536;8ddfb90425c52724;2;noël · décembre · marché;À Lançon-Provence, Noël prend ses quartiers au Champ-de-Mars trois jours à partir de vendredi 4 décembre 2026;oui;
+8766a5e1-fcbd-4a6d-ae53-417d40dad536;1c9bbd8696cbb165;3;france · taux · dix;Sur le marché immobilier, les taux d'emprunt atteignent 4% et le nombre de ventes chute;oui;libellé du thème peu clair (« dix »)
+8766a5e1-fcbd-4a6d-ae53-417d40dad536;e01f11b3d6b20de6;4;nvidia · huang · jensen;"""Il a été très naïf"" : ce qu'il faut retenir de l'audition du PDG de Nvidia, Jensen Huang, devant le Congrès américain";oui;
+8766a5e1-fcbd-4a6d-ae53-417d40dad536;47057773cd8ac5a4;5;macron · emmanuel · présidentielle;Retour à l’Élysée : Emmanuel Macron ne dit pas non, sans savoir s’il sera « la bonne personne au bon moment »;oui;
+8766a5e1-fcbd-4a6d-ae53-417d40dad536;510f30d6adf84665;6;présidentielle · lisnard · david;Présidentielle 2027 : Gabriel Attal entend mener sa campagne « jusqu’à son terme »;oui;recouvre le thème 5 (deux thèmes présidentielle)
+8766a5e1-fcbd-4a6d-ae53-417d40dad536;f9a6483787c17414;7;coupe · finale · france;Des Croates invaincus, le douloureux souvenir du match aller... Le Team Strasbourg en quête d'exploit à Dubrovnik pour se hisser en 8e de finale de l'Eurocup;non;Eurocup de basket, pas la coupe de France
+8766a5e1-fcbd-4a6d-ae53-417d40dad536;1da5a8819d0acedb;8;réacteurs · huit · nucléaires;On vous explique pourquoi les stations-service communales peinent à rester compétitives malgré le déblocage des stocks stratégiques;non;carburant, pas le nucléaire
+8766a5e1-fcbd-4a6d-ae53-417d40dad536;eed926b9e341c240;9;données · cyberattaque · fuite;Une fuite de données détectée à la Bred Banque populaire après une attaque informatique;oui;
+8766a5e1-fcbd-4a6d-ae53-417d40dad536;45f70bf8c6266b98;10;feu · incendie · blessés;Un immeuble en feu près de Barcelone : au moins 4 morts et une dizaine de blessés;oui;

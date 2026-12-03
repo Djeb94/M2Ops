@@ -176,10 +176,11 @@ Canada, drones, risque nucléaire) avec quelques intrus, et son nom est mal choi
 ajouté aux mots vides après ce run. Contrepartie assumée : les 10 thèmes couvrent un quart
 des articles ; le reste est en « autres sujets » (surtout local, sujets isolés).
 
-## 6. Relecture de deux journées (TD 6)
+## 6. Relecture de trois journées (TD 6)
 
-Dix articles tirés au hasard par run (`python -m gazette.evaluation echantillon`), jugés à
-la main : l'article est-il bien placé dans son thème ? Fichiers dans `docs/relectures/`.
+Articles tirés au hasard par run (`python -m gazette.evaluation echantillon`), jugés à
+la main : l'article est-il bien placé dans son thème ? Dix tirés uniformément les 01 et
+02/12, un par thème depuis le 03/12 (décision plus bas). Fichiers dans `docs/relectures/`.
 
 **01/12/2026, run `d336d080` : 9/10 bien placés** (`2026-12-01-d336d080.csv`, relu par Léon).
 
@@ -235,6 +236,64 @@ ne dépend pas des autres).
 - Vérifié sur le run `08c6886d` : 11 articles, un par groupe (0 à 10), identiques d'un
   tirage à l'autre.
 
+**03/12/2026, run `8766a5e1` : 9/11 bien placés, précision pondérée 90,0 %**
+(`2026-12-03.csv`, relu par Léon). C'est le premier tirage stratifié, fait sur le run de
+l'édition de 7 h (fenêtre du 02/12 7 h au 03/12 7 h, 281 articles rangés dans un thème,
+verdict ok). Il a tiré un article dans chacun des 11 groupes.
+
+- Bon : faits divers, Ukraine, Noël, immobilier, Nvidia, cyberattaque et incendie sont
+  bien placés, tout comme les deux articles des thèmes « présidentielle ».
+- **Les deux erreurs sont dans de petits thèmes** (14 articles chacun) :
+  - « Le Team Strasbourg en quête d'exploit à Dubrovnik… Eurocup » est rangé dans
+    « coupe · finale · france ». C'est de l'Eurocup de basket, pas la Coupe de France.
+    Hypothèse : « 8e de finale » et le vocabulaire d'une coupe européenne l'ont rapproché
+    du groupe (le titre dit « Eurocup », pas « coupe »).
+  - « Pourquoi les stations-service communales peinent à rester compétitives malgré le
+    déblocage des stocks stratégiques » est rangé dans « réacteurs · huit · nucléaires ».
+    Le sujet est le carburant. Hypothèse : le vocabulaire de l'énergie est commun aux deux.
+- **Ces erreurs n'auraient pas été vues avec l'ancien tirage.** Le 02/12, avec le tirage
+  uniforme, le thème nucléaire faisait partie des 7 thèmes sans aucun article relu, et la
+  Coupe de France n'avait eu qu'un article. Avec 10 articles tirés uniformément parmi 257,
+  un thème de 14 articles a 56,5 % de chances de n'avoir aucun article relu (calcul exact,
+  tirage sans remise). Avec le tirage stratifié, chaque thème a un article relu chaque jour.
+- **Pourquoi la précision pondérée (90,0 %) est au-dessus du brut (9/11 = 81,8 %)** : les
+  deux groupes en erreur ne pèsent que 28 articles sur 281. Le chiffre pondéré estime donc
+  qu'environ 1 article sur 10 est mal rangé ; estimation grossière, faite sur un seul
+  article par thème, qui se précisera au fil des relectures. Le score brut, lui, dit que 2 thèmes sur 11
+  ont au moins un défaut. Les deux mesures sont utiles et ne se remplacent pas.
+- Libellé : le thème 3, « france · taux · dix », est bien formé (immobilier, taux d'emprunt),
+  mais le mot « dix » ne veut rien dire pour un lecteur.
+
+**Thèmes 5 et 6 : deux thèmes pour la présidentielle.** Le n° 5, « macron · emmanuel ·
+présidentielle » (16 articles), traite de Macron et d'une candidature en 2032 : 15 titres
+sur 16 citent Macron. Le n° 6, « présidentielle · lisnard · david » (15 articles), traite de
+la campagne 2027 des autres candidats (Lisnard, Attal, Philippe) : aucun titre ne cite
+Macron. Les deux comptent 10 titres avec « présidentielle ». Le découpage se défend (deux
+angles différents) et chaque article relu est bien placé. Mais pour le lecteur de la
+gazette, cela fait deux rubriques « présidentielle » le même jour, et Édouard Philippe
+apparaît dans les deux (3 titres du n° 5 portent sur sa rupture avec Macron). Limite notée,
+sans correctif pour l'instant : on regardera si cela se répète avant de fusionner des
+thèmes proches.
+
+**Le même article de Noël relu deux jours de suite.** « À Lançon-Provence, Noël prend ses
+quartiers au Champ-de-Mars… » (La Provence, `8ddfb90425c52724`) a été tiré le 02/12
+(run `08c6886d`) puis le 03/12 (run `8766a5e1`), et jugé bien placé les deux fois.
+
+- Cause : les deux fenêtres se recouvrent. Le run du 02/12, rattrapé à la main, couvrait
+  du 01/12 18 h 23 au 02/12 18 h 23 ; celui du 03/12 couvre du 02/12 7 h 00 au 03/12 7 h 00.
+  Elles partagent donc onze heures, du 02/12 7 h 00 à 18 h 23. L'article, publié le 02/12 à
+  9 h 45, est dans les deux. 24 des 33 articles du thème Noël du 03/12 étaient déjà dans
+  celui du 02/12 (36 articles).
+- Le tirage n'est pas en cause : la graine change avec le `run_id`, et retomber sur le même
+  article parmi 33 était une chance sur 33.
+- En régime normal, les fenêtres de 7 h à 7 h se suivent sans se recouvrir, donc le même
+  article ne peut pas être tiré deux jours de suite. Seul un run de rattrapage le permet.
+  Si les rattrapages se répètent, on écartera du tirage les articles déjà relus.
+
+**Bilan au 03/12 : 27/31 bien placés sur trois relectures.** Les quatre erreurs ont quatre
+causes : un mot-clé partagé (« calendrier »), la rubrique de la source, et deux
+rapprochements de vocabulaire dans de petits thèmes (« finale », énergie).
+
 ## 7. Évaluation automatique (TD 6)
 
 Après le regroupement, `evaluation.juger` compare les métriques aux seuils de
@@ -265,7 +324,7 @@ docker compose exec -T app python -m gazette.evaluation relecture --par leon < d
 Résultat dans la table `relectures` (`run_id`, `article_id`, `bien_place`, `par_qui`) ; la
 commande affiche aussi la précision pondérée par la taille des thèmes (§6). Le CSV reste dans
 `docs/relectures/` (titres seulement, conforme au bornage).
-Échantillons : `docs/relectures/2026-12-01-d336d080.csv` (9/10) et `docs/relectures/2026-12-02.csv` (9/10), enregistrés en base (voir §6).
+Échantillons : `docs/relectures/2026-12-01-d336d080.csv` (9/10), `docs/relectures/2026-12-02.csv` (9/10) et `docs/relectures/2026-12-03.csv` (9/11, premier tirage stratifié, pondérée 90,0 %), enregistrés en base (voir §6).
 
 ## 8. Registre des versions
 
