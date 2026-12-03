@@ -86,3 +86,19 @@ Dépôt : https://github.com/Djeb94/M2Ops.git
   ce que coûte un état perdu, même partiel.
 - **Pour recréer un service sans toucher aux données** : `docker compose up -d
   --force-recreate <service>` (vérifié sur `prefect` le 02/12 : 844 runs avant et après).
+
+## 02/12/2026 : relecture humaine par tirage stratifié
+
+- **Décision** (validée par Léon le 02/12) : l'échantillon de relecture tire **un article
+  au hasard dans chaque groupe** (10 thèmes du jour + faits divers = 11 articles) au lieu de
+  10 articles uniformément (`relecture.par_groupe: 1` dans `config/evaluation.yaml`).
+  Tirage reproductible : graine = `run_id` + numéro du groupe.
+- **Mesure qui la justifie** : sur les deux premières relectures, **11 articles relus sur 20
+  en faits divers** (5 le 01/12, 6 le 02/12), alors qu'ils pèsent 32 % des articles rangés
+  le 02/12 (83 sur 257) ; seuls 4 groupes sur 11 relus chaque jour, et **7 thèmes sans
+  aucun article relu le 02/12**.
+- **Ce qu'on mesure** : « bien placés sur 11 » et, pour une précision globale, la part de
+  bien placés de chaque groupe pondérée par sa taille (`evaluation.precision_ponderee`).
+- **Écartés** : garder le tirage uniforme et passer à 30 articles (trois fois plus de
+  relecture, les petits thèmes restent souvent absents) ; un article par thème sans
+  pondération (un petit thème pèserait autant que les faits divers dans le résultat).
