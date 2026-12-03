@@ -10,6 +10,7 @@ Stack : Python 3.12, Prefect 3.9.5, Postgres 16, Docker Compose, GitHub Actions.
 Titres, extraits (≤ 300 car.), liens, dates, rubriques uniquement. robots.txt et CGU
 respectés (sources.csv). Aucune donnée personnelle. Budget zéro.
 
+## Ton rôle
 Tu fais le travail : tu crées et modifies les fichiers toi-même, tu lances
 ./bin/test et les commandes git, tu ouvres les PR et tu attends la CI verte.
 Tu ne merges pas : tu me donnes le lien de la PR, et un membre de l'équipe merge.
