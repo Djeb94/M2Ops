@@ -85,8 +85,12 @@ dernière création ; copie des journaux Prefect et de `pmset` faite par Léon l
   (`flow_run.scheduled_start_time`). Branche `fix/passage-7h-alerte` (`af8a89c`), PR #28
   mergée à 18 h 37, app recréée à 18 h 43 avec le correctif.
 - **Prévention** : réveil programmé du Mac avant 7 h (`pmset repeat wakeorpoweron`), en
-  attendant un hébergement toujours allumé (TD 9).
-- **Statut** : corrigé ; premier vrai test au run de 7 h du 03/12.
+  attendant un hébergement toujours allumé (TD 9). Vérifié le 03/12 à 8 h 41 :
+  `pmset -g sched` affiche `wakepoweron at 6:55AM every day`.
+- **Vérification** (journal Prefect, 03/12) : collecte prévue à 7 h 00, démarrée à
+  7 h 00 min 00 s, terminée à 7 h 00 min 59 s (59 s) ; `rapport-quotidien` et `themes`
+  terminés dans la foulée ; run de thèmes `8766a5e1`, 10 thèmes, verdict ok.
+- **Statut** : clos (03/12).
 
 ### Fuite du token du webhook Discord
 
@@ -119,4 +123,12 @@ dernière création ; copie des journaux Prefect et de `pmset` faite par Léon l
 - **Correctif proposé** : marge de 45 min dans le contrôle, au-dessus des 29 min mesurées
   mais sous 1 h, pour qu'une erreur de fuseau (+1 h) reste visible ; documentée dans
   `qualite.md` §4 ; PR #32. Sur les données du 02/12, le contrôle passe de 94 articles à 0.
-- **Statut** : ouvert, non traité le jour même.
+  PR #32 mergée le 02/12 à 19 h 40, app redéployée à 19 h 48.
+- **Vérification du 03/12** (8 h 41) : horloges alignées : `date -u` sur le Mac et dans le
+  conteneur `app` donnent 07:41:29 UTC ; `now()` dans Postgres, lu 11 s plus tard,
+  07:41:40 UTC. En base, 0 article traité depuis le 03/12 à 0 h avec `publie_le` après
+  `traite_le`.
+- **Pourquoi l'hypothèse reste ouverte** : le Mac ne s'est pas mis en veille cette nuit
+  (dernière veille au journal `pmset` : 02/12 à 18 h 21, 46 s ; aucune depuis). On n'a
+  donc pas reproduit les conditions du 02/12 ; à revérifier après la prochaine nuit avec veille.
+- **Statut** : ouvert. Marge de 45 min en place, non traité le jour même (02/12).
